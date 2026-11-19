@@ -1,6 +1,6 @@
 # iTime Web 实施与验证
 
-更新：2026-10-05。此文件记录已落地模块和真实验证，不替代[全量验收清单](iTime-产品验收清单.md)。用户要求完整 Web 用户端与后台、逐模块提交、详细服务及真实 UI 测试。
+更新：2026-11-19。此文件记录已落地模块和真实验证，不替代[全量验收清单](iTime-产品验收清单.md)。2026-11-19 追加文档治理与 AI 控制层固化记录（M7-BX）。用户要求完整 Web 用户端与后台、逐模块提交、详细服务及真实 UI 测试。
 
 ## M1-A：服务运行基础
 
@@ -3576,3 +3576,37 @@ function tools 与长期记忆（ADR-014），S3 阶段再承载日历分钟精�
 - 无障碍：状态错误可聚焦；回收站恢复按钮带任务标题；axe 桌面 8 视图 + 手机 5 视图 0 violations。
 - 真实 Chromium 1440×960、390×844、深色模式页面错误 0；`pnpm build`、`vue-tsc --noEmit` 通过。
 - 证据：`tasks/itime/docs/32-端到端交互第二轮修正.md`、`persistent/preview/m3-ui-2026-10-23-round2-*.png`、`m3-ui-2026-10-23-round2-summary.json`。
+
+## M7-BX：文档治理与 AI 控制层固化
+
+- 日期：2026-11-19
+- 提交：本次 `docs(ai)` 文档治理提交
+- 环境：Windows、Python 3.9.13、Git 2.47.1；未安装 uv 与 JDK，未启动 Docker/PostgreSQL，未执行服务端 pytest、Web 构建和浏览器全量。
+- 范围：计划/日志分离、AI 控制层与代码文件规范、可复用脚本、索引与链接修复、范围口径同步。
+
+实际完成：
+
+- 25 份含命令/代码的历史实施计划原文迁入 `doc/档案/实施细目/`，加档案横幅并改写相对链接；26 份现行计划改为“背景/任务/完成情况”三段式。计划围栏代码块 723→0，代码行 7114→0，总行数 18489→993。
+- 新增 `doc/规范/`（AI 控制层规范、代码与文件规范、模板与索引），`AGENTS.md` 收敛为入口与硬约束；新增 `scripts/ai/`（文件、文档、链接检查，verify、plan-index、new-plan、log-entry、CLI 与包装）及 15 项脚本自测。
+- 测试方案末尾执行记录迁入 `doc/验收/iTime-测试执行记录.md`，测试方案只保留策略、用例与证据口径；新增验收日志索引、计划索引与 `.editorconfig`。
+- 修复 `designer.md`、`doc/设计/iTime-课表工作台设计.md` 的 3 个外部 docs 链接，改为日志章节锚点；全仓相对链接与锚点通过检查。
+- 计划索引由计划元数据生成：25 份已完成、1 份已移出范围（M8-B）；`README`、文档索引、验收清单、ADR-012、`cloud.md`、需求追踪矩阵同步 2026-11-12 范围收敛。
+
+验证命令与结果：
+
+| 命令 | 实际结果 | 范围 |
+| --- | --- | --- |
+| `python scripts/ai/cli.py test` | 15 passed | 锚点、链接、计划结构自测 |
+| `python scripts/ai/cli.py docs` | 0 错误、0 警告 | 文件卫生、26 份计划、2 份日志、索引 |
+| `python scripts/ai/cli.py links` | 110 个 Markdown，0 断链，5 个外部链接跳过 | 相对链接与标题锚点 |
+| `python scripts/ai/cli.py plan-index` | 索引与元数据一致 | 26 份计划 |
+| `python scripts/ai/cli.py verify server --dry-run` | 打印 Ruff/pytest/build 命令，未执行 | uv 缺失，未宣称通过 |
+
+证据：
+
+- 规范：`doc/规范/AI控制层规范.md`、`doc/规范/代码与文件规范.md`
+- 脚本：`scripts/ai/`；自测：`scripts/ai/tests/test_ai_tools.py`
+- 计划索引：`doc/计划/README.md`；日志索引：`doc/验收/README.md`
+- 档案：`doc/档案/实施细目/`
+
+未执行或限制：服务端 pytest、Web 构建/Playwright、Android 单测、性能与恢复演练未在本机执行，本次不把这些项目写成通过。计划内容按原档案压缩，未新增产品能力；后续代码改动仍需运行对应 `verify` 子命令并追加日志。
