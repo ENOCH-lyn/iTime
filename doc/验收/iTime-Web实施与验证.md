@@ -3610,3 +3610,38 @@ function tools 与长期记忆（ADR-014），S3 阶段再承载日历分钟精�
 - 档案：`doc/档案/实施细目/`
 
 未执行或限制：服务端 pytest、Web 构建/Playwright、Android 单测、性能与恢复演练未在本机执行，本次不把这些项目写成通过。计划内容按原档案压缩，未新增产品能力；后续代码改动仍需运行对应 `verify` 子命令并追加日志。
+
+## M7-BY：AI控制层复核与上传准备
+
+<!-- ai-log:v1 -->
+
+- 日期：2026-11-25
+- 提交：基线 `1cf8bd8`；本次控制层修复提交及后续远端合并提交。
+- 环境：Windows、Python 3.9.13；无 uv/JDK、无已安装前端依赖，Docker 守护进程未启动。
+- 范围：文档控制脚本的执行缺口和上传前版本分歧；未新增产品功能，未重做业务全量验收。
+
+实际完成：
+
+- 计划和日志路径限制在各自目录，正文文件限制在仓库内文本路径；独占创建计划，重复日志编号即使标题不同也拒绝。计划索引统一生成，支持含空格的文件链接。
+- 已完成计划必须指向验收日志的现存章节；门禁检查索引状态、阶段和证据是否过期，新模板日志检查字段、重复编号、草稿和占位内容。
+- dry-run 明确显示未执行验证；修复服务端配置提示、命令启动失败处理与命令解析，服务端验证加入迁移一致性检查。
+- 增加 Git 换行规则及 LF、末尾换行、裸 `.env` 检查；扫描纳入未忽略的新文件。清理经逐文件比较确认的纯 CRLF 工作区变化；修复 10 个既有文件的末尾换行或异常换行，Python 文件核对 AST 不变。
+- 规范明确自动检查和人工事实核验边界，模板去掉虚假证据链接；增加 Windows/Linux、Python 3.9/3.13 的 CI 矩阵配置。
+
+验证命令与结果：
+
+| 命令 | 实际结果 | 范围 |
+| --- | --- | --- |
+| `python scripts/ai/cli.py test` | 46 项：45 通过、1 跳过 | 路径、重复写入、证据、索引、草稿、格式、失败退出、dry-run；Windows 不允许创建符号链接，该项跳过 |
+| `python scripts/ai/cli.py docs` | 0 错误、0 警告 | 文件、结构、链接锚点 |
+| `python scripts/ai/cli.py links --verbose` | 110 个 Markdown、0 错误、0 警告，5 个外部链接跳过 | 新建本计划之前的检查 |
+| `scripts/ai.ps1 docs` | 通过 | Windows 包装入口 |
+| `python scripts/ai/cli.py verify server --dry-run` | 仅预览，明确未执行 | Ruff、pytest、alembic check、build 命令 |
+| `python scripts/ai/cli.py verify web --dry-run` | 仅预览，明确未执行 | 前端构建命令 |
+| `git fetch origin main` | 远端从 `ba3b447` 前进到 `296bb2d`，与本地分歧 | 20 个远端后续提交 |
+
+证据：
+
+- 脚本：[控制层入口](../../scripts/ai/README.md)；回归：[工作流测试](../../scripts/ai/tests/test_workflow.py)。
+- 计划：[复核计划](../计划/iTime-AI控制层复核实施计划.md)。
+- 未完成或限制：服务端业务测试、Web 构建/Playwright、Android 单测本轮未执行；CI 矩阵仅修改配置。模板结构不能证明执行事实，档案只读仍需差异审查。仓库局部 GitHub 认证入口不存在，未推送。

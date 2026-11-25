@@ -3,6 +3,7 @@
 import sys
 import tempfile
 import unittest
+from unittest import mock
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -71,7 +72,19 @@ class LinkMaskTests(unittest.TestCase):
 
 class PlanValidationTests(unittest.TestCase):
     def setUp(self):
-        self.temp = Path(tempfile.mkdtemp())
+        base = common.ROOT / ".tmp"
+        base.mkdir(exist_ok=True)
+        temporary = tempfile.TemporaryDirectory(dir=str(base))
+        self.addCleanup(temporary.cleanup)
+        root = Path(temporary.name)
+        self.temp = root / "计划"
+        self.temp.mkdir()
+        log = root / "验收"
+        log.mkdir()
+        (log / "iTime-Web实施与验证.md").write_text("## M1-A：服务运行基础\n", encoding="utf-8")
+        patcher = mock.patch.object(common, "LOG_DIR", log)
+        patcher.start()
+        self.addCleanup(patcher.stop)
         self.plan = self.temp / "iTime-示例实施计划.md"
 
     def write(self, text):

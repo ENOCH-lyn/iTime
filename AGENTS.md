@@ -64,7 +64,7 @@ Web 首版功能闭环（M1—M8-A）已完成，原生 Android 客户端完成�
 | 命令 | 用途 |
 | --- | --- |
 | `python scripts/ai/cli.py docs` | 提交前文档门禁：文件卫生、计划/日志结构、链接与锚点 |
-| `python scripts/ai/cli.py verify server` | Ruff、pytest、Python 构建 |
+| `python scripts/ai/cli.py verify server` | Ruff、pytest、迁移一致性检查、Python 构建 |
 | `python scripts/ai/cli.py verify web` | `vue-tsc` + Vite 构建；`--e2e` 追加 Playwright |
 | `python scripts/ai/cli.py verify android` | Android JVM 单测 |
 | `python scripts/ai/cli.py verify all` | 文档 + 服务端 + 前端构建 |

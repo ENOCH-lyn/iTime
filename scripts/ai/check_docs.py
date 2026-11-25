@@ -1,6 +1,7 @@
 """DOC-01..DOC-07：检查计划、日志、索引与档案的结构和分离规则。"""
 
 import argparse
+import datetime
 import re
 import sys
 from pathlib import Path
@@ -55,6 +56,10 @@ def validate_plan(path):
         )
     else:
         status = metadata.group("status")
+        try:
+            datetime.date.fromisoformat(metadata.group("date"))
+        except ValueError:
+            errors.append("DOC-02: `{0}` 更新日期不是有效日期".format(name))
 
     for section in REQUIRED_SECTIONS:
         if not any(line.strip() == section for line in lines):
@@ -94,8 +99,20 @@ def validate_plan(path):
             or "测试执行记录" in target_path
         ):
             evidence_links.append((target_path, anchor))
+    def real_log_anchor(target, anchor):
+        try:
+            resolved = common.contained_path(common.ROOT, path.parent / target)
+            resolved.relative_to(common.LOG_DIR.resolve())
+        except ValueError:
+            return False
+        return bool(
+            anchor and resolved.is_file() and resolved.suffix == ".md"
+            and resolved.name not in LOG_EXCLUDE
+            and common.anchor_exists(resolved, anchor)
+        )
+
     if status == "已完成" and not any(
-        "验收/" in path or "测试执行记录" in path for path, _anchor in evidence_links
+        real_log_anchor(target, anchor) for target, anchor in evidence_links
     ):
         errors.append(
             "DOC-02: `{0}` 状态为已完成，但缺少验收日志锚点".format(name)
@@ -119,11 +136,18 @@ def validate_plan(path):
 
 
 def check_plan_index():
+    import plan_index
+
     errors = []
     readme = common.PLAN_DIR / "README.md"
     if not readme.exists():
         return ["DOC-07: 缺少计划索引 `doc/计划/README.md`"]
     text = common.read_text(readme)
+    try:
+        if text != plan_index.replace_table(text, plan_index.rows()):
+            errors.append("DOC-07: 计划索引过期；运行 `python scripts/ai/cli.py plan-index --write`")
+    except ValueError as exc:
+        errors.append("DOC-07: {0}".format(exc))
     for path in plan_files():
         if path.name not in text:
             errors.append(
@@ -147,6 +171,25 @@ def check_plan_index():
 LOG_EXCLUDE = {"README.md", "iTime-产品验收清单.md"}
 
 
+def validate_log_entries(text, name):
+    errors = []
+    ids = re.findall(r"^## ([A-Z]\d+-[A-Z]+)(?=[：:\s])", text, re.M)
+    if len(ids) != len(set(ids)):
+        errors.append("DOC-03: `{0}` 存在重复日志编号".format(name))
+    for section in re.split(r"(?=^## )", text, flags=re.M):
+        if "<!-- ai-log:draft -->" in section:
+            errors.append("DOC-03: `{0}` 存在未填写的日志草稿".format(name))
+        if "<!-- ai-log:v1 -->" not in section:
+            continue  # 历史日志保留原貌；新模板执行明确结构检查。
+        required = ["- 日期：", "- 提交：", "- 环境：", "- 范围：", "实际完成：",
+                    "验证命令与结果：", "| 命令 | 实际结果 | 范围 |", "证据：", "- 未完成或限制："]
+        if any(field not in section for field in required):
+            errors.append("DOC-03: `{0}` 新日志缺少必需字段".format(name))
+        if re.search(r"{{|（填写|（只写|（操作系统|（本次实际|（覆盖范围|（通过/失败|（没有就", section):
+            errors.append("DOC-03: `{0}` 新日志仍含模板占位内容".format(name))
+    return errors
+
+
 def check_logs():
     errors = []
     warnings = []
@@ -162,6 +205,7 @@ def check_logs():
             continue
         text = common.read_text(path)
         name = common.rel(path)
+        errors.extend(validate_log_entries(text, name))
         if path.name not in index_text:
             errors.append(
                 "DOC-07: 日志 `{0}` 未登记到 `doc/验收/README.md`".format(path.name)

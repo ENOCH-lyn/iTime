@@ -18,6 +18,7 @@ REQUIRED_FILES = [
     "doc/规范/代码与文件规范.md",
     "scripts/ai/cli.py",
     ".editorconfig",
+    ".gitattributes",
 ]
 
 FORBIDDEN_PARTS = {
@@ -69,9 +70,9 @@ MAX_BYTES = 2 * 1024 * 1024
 
 
 def tracked_files():
-    tracked = common.git_tracked_files()
+    tracked = common.git_tracked_files(include_untracked=True)
     if tracked is not None:
-        return tracked, "git 索引"
+        return tracked, "git 索引 + 未忽略的新文件"
     files = []
     for path in common.ROOT.rglob("*"):
         if not path.is_file() or path.suffix.lower() == ".pyc":
@@ -113,7 +114,7 @@ def check_repo():
         if parts & FORBIDDEN_PARTS:
             errors.append("F-02: 禁止入库的路径 `{0}`".format(name))
             continue
-        if lower_name.startswith(".env.") and lower_name != ".env.example":
+        if (lower_name == ".env" or lower_name.startswith(".env.")) and lower_name != ".env.example":
             if not lower_name.endswith(".example"):
                 errors.append("F-02: 本地配置不应入库 `{0}`".format(name))
         if lower_name in FORBIDDEN_NAMES or (
@@ -148,6 +149,10 @@ def check_repo():
             continue
         if raw.startswith(b"\xef\xbb\xbf"):
             errors.append("F-03: `{0}` 含有 UTF-8 BOM".format(name))
+        if path.suffix.lower() != ".bat" and b"\r" in raw:
+            errors.append("F-03: `{0}` 应使用 LF 换行".format(name))
+        if raw and not raw.endswith(b"\n"):
+            errors.append("F-03: `{0}` 缺少文件末尾换行".format(name))
         try:
             text = raw.decode("utf-8")
         except UnicodeDecodeError:
