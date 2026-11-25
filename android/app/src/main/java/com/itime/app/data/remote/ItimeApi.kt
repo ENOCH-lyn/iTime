@@ -3,13 +3,16 @@ package com.itime.app.data.remote
 import com.itime.app.data.session.SessionStore
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import kotlinx.serialization.SerializationException
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonElement
 import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.MultipartBody
 import okhttp3.OkHttpClient
 import okhttp3.Request
+import okhttp3.RequestBody
 import okhttp3.RequestBody.Companion.toRequestBody
 import java.io.IOException
 
@@ -47,7 +50,7 @@ class ItimeApi(
             ),
             authenticated = false,
         )
-        val session = json.decodeFromString(SessionDto.serializer(), body)
+        val session = decode(SessionDto.serializer(), body)
         val token = headers.filter { it.first.equals("Set-Cookie", ignoreCase = true) }
             .mapNotNull { (_, value) -> extractCookie(value) }
             .firstOrNull()
@@ -65,24 +68,24 @@ class ItimeApi(
             path = "/api/v1/auth/register",
             body = json.encodeToString(
                 RegisterRequest.serializer(),
-                RegisterRequest(email = email, password = password, device_name = deviceName),
+                RegisterRequest(
+                    email = email,
+                    password = password,
+                    device_name = deviceName,
+                    time_zone = java.util.TimeZone.getDefault().id,
+                ),
             ),
             authenticated = false,
         )
         val token = headers.filter { it.first.equals("Set-Cookie", ignoreCase = true) }
             .mapNotNull { (_, value) -> extractCookie(value) }
             .firstOrNull()
-        if (token == null) return null
-        val me = json.decodeFromString(MeDto.serializer(), body)
-        return LoginResult(
-            token = token,
-            session = SessionDto(
-                user = me.user,
-                session_id = me.session_id,
-                expires_at = me.expires_at,
-                csrf_token = me.csrf_token,
-            ),
-        )
+        // Registration may answer 202 without a session (email verification)
+        // or with a nested "session" object; never assume the /auth/me shape.
+        val response = decode(RegisterResponseDto.serializer(), body)
+        val session = response.session
+        if (token == null || response.verification_required || session == null) return null
+        return LoginResult(token = token, session = session)
     }
 
     suspend fun me(): MeDto = get("/api/v1/auth/me")
@@ -113,7 +116,7 @@ class ItimeApi(
     )
 
     suspend fun getTask(id: String): TaskDto =
-        json.decodeFromString(TaskEnvelope.serializer(), getRaw("/api/v1/tasks/$id")).task
+        decode(TaskEnvelope.serializer(), getRaw("/api/v1/tasks/$id")).task
 
     suspend fun createTask(body: TaskCreateBody): TaskDto =
         post("/api/v1/tasks", body, TaskEnvelope.serializer()).task
@@ -189,6 +192,18 @@ class ItimeApi(
 
     suspend fun createTerm(body: TermCreateBody): TermDto =
         post("/api/v1/terms", body, TermEnvelope.serializer()).term
+
+    suspend fun updateTerm(id: String, body: TermUpdateBody): TermDto =
+        put("/api/v1/terms/$id", body, TermEnvelope.serializer()).term
+
+    /** 整表替换学期节次（服务端校验编号/名称唯一、时间不重叠）。 */
+    suspend fun replaceTermPeriods(id: String, body: TermPeriodsBody): TermDto =
+        put("/api/v1/terms/$id/periods", body, TermEnvelope.serializer()).term
+
+    suspend fun deleteTerm(id: String): TermDeleteAck {
+        val (text, _) = requestRaw("DELETE", "/api/v1/terms/$id")
+        return decode(TermDeleteAck.serializer(), text)
+    }
 
     suspend fun timeSettings(): TimeSettingsDto =
         get<TimeSettingsEnvelope>("/api/v1/time-settings").settings
@@ -267,6 +282,90 @@ class ItimeApi(
         AiToolProposalEnvelope.serializer(),
     )
 
+    // ------------------------------------------------------ AI 对话附件
+
+    /**
+     * 对话图片走裸二进制上传（服务端上限 600 KiB），返回的 media_id 由消息引用；
+     * 与 multipart 的课表导入不是同一条接口。
+     */
+    suspend fun uploadAiImage(
+        bytes: ByteArray,
+        filename: String,
+        contentType: String,
+    ): AiImageUploadDto {
+        val request = buildRequest(
+            method = "POST",
+            path = "/api/v1/ai/images",
+            query = mapOf("filename" to filename),
+            body = null,
+            authenticated = true,
+            explicitBody = bytes.toRequestBody(contentType.toMediaType()),
+            extraHeaders = mapOf("X-Operation-ID" to java.util.UUID.randomUUID().toString()),
+        )
+        return decode(AiImageUploadDto.serializer(), execute(request).first)
+    }
+
+    /** PDF/Word/文本附件先在服务端抽成纯文本，再作为消息内容的一部分发送。 */
+    suspend fun extractAiDocument(
+        bytes: ByteArray,
+        filename: String,
+        contentType: String,
+    ): AiDocumentTextDto {
+        val body = MultipartBody.Builder()
+            .setType(MultipartBody.FORM)
+            .addFormDataPart("document", filename, bytes.toRequestBody(contentType.toMediaType()))
+            .build()
+        val request = buildRequest(
+            method = "POST",
+            path = "/api/v1/ai/documents/extract",
+            query = emptyMap(),
+            body = null,
+            authenticated = true,
+            explicitBody = body,
+        )
+        return decode(AiDocumentTextDto.serializer(), execute(request).first)
+    }
+
+    // ------------------------------------------------------ 课表截图导入
+
+    /** 上传课表截图；返回的 job 需要在服务端识别完成后轮询。 */
+    suspend fun createAiCalendarImport(
+        bytes: ByteArray,
+        filename: String,
+        contentType: String,
+    ): AiImportBatchResult {
+        val mediaType = (contentType.takeIf { it.isNotBlank() } ?: "image/jpeg").toMediaType()
+        val body = MultipartBody.Builder()
+            .setType(MultipartBody.FORM)
+            .addFormDataPart("source_type", "image")
+            .addFormDataPart("file", filename, bytes.toRequestBody(mediaType))
+            .build()
+        val request = buildRequest(
+            method = "POST",
+            path = "/api/v1/calendar/imports/ai",
+            query = emptyMap(),
+            body = null,
+            authenticated = true,
+            explicitBody = body,
+            extraHeaders = mapOf("X-Operation-ID" to java.util.UUID.randomUUID().toString()),
+        )
+        return decode(AiImportBatchResult.serializer(), execute(request).first)
+    }
+
+    suspend fun aiJob(jobId: String): AiJobStatusDto = get("/api/v1/ai/jobs/$jobId")
+
+    suspend fun calendarImport(batchId: String): ImportDetailDto =
+        get("/api/v1/calendar/imports/$batchId")
+
+    suspend fun confirmCalendarImport(
+        batchId: String,
+        body: ImportConfirmBody,
+    ): ImportConfirmResult = post(
+        "/api/v1/calendar/imports/$batchId/confirm",
+        body,
+        ImportConfirmResult.serializer(),
+    )
+
     // ------------------------------------------------------------ plumbing
 
     private suspend fun extractCookie(setCookie: String): String? {
@@ -293,11 +392,14 @@ class ItimeApi(
         query: Map<String, String?>,
         body: String?,
         authenticated: Boolean,
+        explicitBody: RequestBody? = null,
+        extraHeaders: Map<String, String> = emptyMap(),
     ): Request {
         val builder = Request.Builder()
             .url(urlBuilder(path, query).build())
             .header("Accept", "application/json")
-            .header("X-Client", "itime-android/0.1.0")
+            .header("X-Client", "itime-android/${com.itime.app.BuildConfig.VERSION_NAME}")
+        extraHeaders.forEach { (key, value) -> builder.header(key, value) }
         if (authenticated) {
             val session = sessionStore.current()
             if (session != null) {
@@ -305,7 +407,7 @@ class ItimeApi(
                 if (method != "GET") builder.header("X-CSRF-Token", session.csrfToken)
             }
         }
-        val requestBody = if (body == null) {
+        val requestBody = explicitBody ?: if (body == null) {
             if (method == "GET" || method == "HEAD") null
             else ByteArray(0).toRequestBody(JSON_MEDIA)
         } else {
@@ -315,14 +417,35 @@ class ItimeApi(
         return builder.build()
     }
 
-    private suspend fun requestRaw(
-        method: String,
-        path: String,
-        query: Map<String, String?> = emptyMap(),
-        body: String? = null,
-        authenticated: Boolean = true,
+    /**
+     * Every server payload goes through here: a schema drift must surface as a
+     * readable ApiException instead of an uncaught SerializationException.
+     */
+    private fun <T> decode(deserializer: kotlinx.serialization.DeserializationStrategy<T>, text: String): T =
+        try {
+            json.decodeFromString(deserializer, text)
+        } catch (error: SerializationException) {
+            throw ApiException(
+                code = "invalid_response",
+                message = "服务返回数据格式异常，请稍后重试。",
+                status = 502,
+                retryable = false,
+            )
+        } catch (error: IllegalArgumentException) {
+            throw ApiException(
+                code = "invalid_response",
+                message = "服务返回数据格式异常，请稍后重试。",
+                status = 502,
+                retryable = false,
+            )
+        }
+
+    private inline fun <reified T> decode(text: String): T =
+        decode(kotlinx.serialization.serializer<T>(), text)
+
+    private suspend fun execute(
+        request: Request,
     ): Pair<String, List<Pair<String, String>>> = withContext(Dispatchers.IO) {
-        val request = buildRequest(method, path, query, body, authenticated)
         val response = try {
             client.newCall(request).execute()
         } catch (error: IOException) {
@@ -342,6 +465,15 @@ class ItimeApi(
             text to headers
         }
     }
+
+    private suspend fun requestRaw(
+        method: String,
+        path: String,
+        query: Map<String, String?> = emptyMap(),
+        body: String? = null,
+        authenticated: Boolean = true,
+    ): Pair<String, List<Pair<String, String>>> =
+        execute(buildRequest(method, path, query, body, authenticated))
 
     private fun parseError(status: Int, body: String): ApiException {
         val envelope = runCatching {
@@ -369,7 +501,7 @@ class ItimeApi(
     private suspend inline fun <reified T> get(
         path: String,
         query: Map<String, String?> = emptyMap(),
-    ): T = json.decodeFromString<T>(getRaw(path, query))
+    ): T = decode<T>(getRaw(path, query))
 
     suspend fun getRaw(path: String, query: Map<String, String?> = emptyMap()): String =
         requestRaw("GET", path, query).first
@@ -377,7 +509,7 @@ class ItimeApi(
     private suspend fun <T> getDecoded(
         path: String,
         serializer: kotlinx.serialization.DeserializationStrategy<T>,
-    ): T = json.decodeFromString(serializer, getRaw(path))
+    ): T = decode(serializer, getRaw(path))
 
     private suspend inline fun <reified Req, Res> send(
         method: String,
@@ -387,7 +519,7 @@ class ItimeApi(
     ): Res {
         val encoded = json.encodeToString(body)
         val text = requestRaw(method, path, body = encoded).first
-        return json.decodeFromString(responseSerializer, text)
+        return decode(responseSerializer, text)
     }
 
     private suspend inline fun <reified Req, Res> post(

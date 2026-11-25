@@ -49,12 +49,10 @@ def test_agent_request_exposes_only_confirmed_task_plan_tool() -> None:
         "propose_itime_task_delete",
         "propose_itime_course_delete",
         "propose_itime_course_update",
-
         "propose_itime_occurrence_exception",
         "propose_itime_plan_block_update",
         "propose_itime_plan_block_create",
         "propose_itime_plan_block_delete",
-
         "propose_itime_plan_block_batch",
         "propose_itime_course_create",
     ]
@@ -70,13 +68,11 @@ def test_agent_response_accepts_text_or_task_plan() -> None:
         task_complete,
         task_delete,
         course_update,
-
         course_delete,
         occurrence_exception,
         plan_block_update,
         plan_block_create,
         plan_block_delete,
-
         plan_block_batch,
         course_create,
         usage,
@@ -99,7 +95,6 @@ def test_agent_response_accepts_text_or_task_plan() -> None:
     assert task_complete is None
     assert task_delete is None
     assert course_delete is None
-
     assert course_update is None
     assert usage == {"total_tokens": 12}
 
@@ -121,13 +116,11 @@ def test_agent_response_accepts_text_or_task_plan() -> None:
         task_complete,
         task_delete,
         course_update,
-
         course_delete,
         occurrence_exception,
         plan_block_update,
         plan_block_create,
         plan_block_delete,
-
         plan_block_batch,
         course_create,
         _,
@@ -163,7 +156,6 @@ def test_agent_response_accepts_text_or_task_plan() -> None:
     assert task_complete is None
     assert task_delete is None
     assert course_delete is None
-
     assert course_update is None
 
     import_arguments = {
@@ -179,13 +171,11 @@ def test_agent_response_accepts_text_or_task_plan() -> None:
         task_complete,
         task_delete,
         course_update,
-
         course_delete,
         occurrence_exception,
         plan_block_update,
         plan_block_create,
         plan_block_delete,
-
         plan_block_batch,
         course_create,
         _,
@@ -229,7 +219,6 @@ def test_agent_response_accepts_text_or_task_plan() -> None:
     assert task_complete is None
     assert task_delete is None
     assert course_delete is None
-
     assert course_update is None
 
     task_id = uuid4()
@@ -246,13 +235,11 @@ def test_agent_response_accepts_text_or_task_plan() -> None:
         task_complete,
         task_delete,
         course_update,
-
         course_delete,
         occurrence_exception,
         plan_block_update,
         plan_block_create,
         plan_block_delete,
-
         plan_block_batch,
         course_create,
         _,
@@ -288,7 +275,6 @@ def test_agent_response_accepts_text_or_task_plan() -> None:
     assert task_complete is None
     assert task_delete is None
     assert course_delete is None
-
     assert course_update is None
 
     complete_arguments = {
@@ -303,13 +289,11 @@ def test_agent_response_accepts_text_or_task_plan() -> None:
         task_complete,
         task_delete,
         course_update,
-
         course_delete,
         occurrence_exception,
         plan_block_update,
         plan_block_create,
         plan_block_delete,
-
         plan_block_batch,
         course_create,
         _,
@@ -358,13 +342,11 @@ def test_agent_response_accepts_text_or_task_plan() -> None:
         task_complete,
         task_delete,
         course_update,
-
         course_delete,
         occurrence_exception,
         plan_block_update,
         plan_block_create,
         plan_block_delete,
-
         plan_block_batch,
         course_create,
         _,

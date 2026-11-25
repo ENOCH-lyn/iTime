@@ -21,15 +21,20 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.outlined.ChevronLeft
 import androidx.compose.material.icons.outlined.ChevronRight
 import androidx.compose.material.icons.outlined.Event
+import androidx.compose.material.icons.outlined.PhotoLibrary
 import androidx.compose.material.icons.outlined.Refresh
+import androidx.compose.material.icons.outlined.School
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExtendedFloatingActionButton
@@ -73,6 +78,7 @@ import com.itime.app.data.SyncPhase
 import com.itime.app.data.SyncState
 import com.itime.app.domain.Agenda
 import com.itime.app.domain.AgendaItem
+import com.itime.app.domain.Terms
 import com.itime.app.ui.components.EmptyState
 import com.itime.app.ui.components.OfflineBanner
 import com.itime.app.ui.components.SyncChip
@@ -91,6 +97,7 @@ private enum class CalendarMode(val label: String) { Week("周"), Month("月") }
 fun CalendarScreen(container: AppContainer, syncState: SyncState) {
     val series by container.calendar.observeSeries().collectAsStateWithLifecycle(emptyList())
     val terms by container.calendar.observeTerms().collectAsStateWithLifecycle(emptyList())
+    val termPeriods by container.calendar.observeTermPeriods().collectAsStateWithLifecycle(emptyList())
     val exceptions by container.calendar.observeAllExceptions().collectAsStateWithLifecycle(emptyList())
     val additions by container.calendar.observeAdditions().collectAsStateWithLifecycle(emptyList())
     val tasks by container.tasks.observeActive().collectAsStateWithLifecycle(emptyList())
@@ -108,6 +115,25 @@ fun CalendarScreen(container: AppContainer, syncState: SyncState) {
     var showSeriesEditor by remember { mutableStateOf(false) }
     var editingSeries by remember { mutableStateOf<com.itime.app.data.local.SeriesEntity?>(null) }
     var moveTarget by remember { mutableStateOf<AgendaItem?>(null) }
+    var importUri by remember { mutableStateOf<android.net.Uri?>(null) }
+    var moreMenu by remember { mutableStateOf(false) }
+    var showTermManager by remember { mutableStateOf(false) }
+    // 课表识别需要学期：没有学期时先补一个，建完自动拉起相册。
+    var termSetupForImport by remember { mutableStateOf(false) }
+    val pickTimetable = androidx.activity.compose.rememberLauncherForActivityResult(
+        contract = androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia(),
+    ) { uri -> if (uri != null) importUri = uri }
+    val launchTimetablePicker: () -> Unit = {
+        pickTimetable.launch(
+            androidx.activity.result.PickVisualMediaRequest(
+                androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia.ImageOnly,
+            ),
+        )
+    }
+    // 没有学期时识别不出日期：先补学期，建完再自动拉起相册。
+    val startTimetableImport: () -> Unit = {
+        if (terms.isEmpty()) termSetupForImport = true else launchTimetablePicker()
+    }
 
     val isPortrait = LocalConfiguration.current.orientation == Configuration.ORIENTATION_PORTRAIT
     val weekStart = anchor.with(DayOfWeek.MONDAY)
@@ -289,7 +315,22 @@ fun CalendarScreen(container: AppContainer, syncState: SyncState) {
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("日历") },
+                title = {
+                    val activeTerm = Terms.activeAt(terms, today)
+                    Column {
+                        Text("日历")
+                        if (activeTerm != null) {
+                            val week = Terms.weekNumber(activeTerm, today)
+                            Text(
+                                if (week != null) "${activeTerm.name} · 第 $week 周" else activeTerm.name,
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                maxLines = 1,
+                                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                            )
+                        }
+                    }
+                },
                 actions = {
                     SyncChip(syncState.phase, syncState.pendingCount, syncState.conflictCount)
                     IconButton(
@@ -298,8 +339,45 @@ fun CalendarScreen(container: AppContainer, syncState: SyncState) {
                             showSeriesEditor = true
                         },
                     ) { Icon(Icons.Filled.Add, contentDescription = "新建日程") }
-                    IconButton(onClick = { scope.launch { container.sync.syncNow("calendar-refresh", force = true) } }) {
-                        Icon(Icons.Outlined.Refresh, contentDescription = "立即同步")
+                    Box {
+                        IconButton(onClick = { moreMenu = true }) {
+                            Icon(Icons.Filled.MoreVert, contentDescription = "更多日历操作")
+                        }
+                        DropdownMenu(
+                            expanded = moreMenu,
+                            onDismissRequest = { moreMenu = false },
+                        ) {
+                            DropdownMenuItem(
+                                text = { Text("导入课表截图") },
+                                leadingIcon = {
+                                    Icon(Icons.Outlined.PhotoLibrary, contentDescription = null)
+                                },
+                                onClick = {
+                                    moreMenu = false
+                                    startTimetableImport()
+                                },
+                            )
+                            DropdownMenuItem(
+                                text = { Text("学期与节次") },
+                                leadingIcon = {
+                                    Icon(Icons.Outlined.School, contentDescription = null)
+                                },
+                                onClick = {
+                                    moreMenu = false
+                                    showTermManager = true
+                                },
+                            )
+                            DropdownMenuItem(
+                                text = { Text("刷新日历") },
+                                leadingIcon = {
+                                    Icon(Icons.Outlined.Refresh, contentDescription = null)
+                                },
+                                onClick = {
+                                    moreMenu = false
+                                    scope.launch { container.sync.syncNow("calendar-refresh", force = true) }
+                                },
+                            )
+                        }
                     }
                 },
             )
@@ -329,6 +407,74 @@ fun CalendarScreen(container: AppContainer, syncState: SyncState) {
                 agendaBlock()
             }
         }
+    }
+
+    if (termSetupForImport) {
+        TermFormSheet(
+            terms = terms,
+            defaultTimeZone = zone,
+            title = "先设置本学期",
+            description = "课表截图只有星期和节次，识别时要用学期的第一周与节次表推算具体日期。",
+            confirmLabel = "创建并选择课表截图",
+            onSave = { name, monday, weeks, periodRows ->
+                val termId = container.calendar.createTerm(
+                    name = name,
+                    startDate = monday,
+                    endDate = Terms.endDate(monday, weeks),
+                    firstWeekMonday = monday,
+                    timeZone = zone.id,
+                )
+                container.calendar.updateTermPeriods(termId, periodRows)
+                // 上传截图前学期必须先落到服务端。
+                container.sync.syncNow("calendar-import-term", force = true)
+            },
+            onSaved = {
+                termSetupForImport = false
+                launchTimetablePicker()
+            },
+            onDismiss = { termSetupForImport = false },
+        )
+    }
+
+    if (showTermManager) {
+        TermManagerSheet(
+            terms = terms,
+            periods = termPeriods,
+            series = series,
+            zone = zone,
+            onDismiss = { showTermManager = false },
+            onCreate = { name, monday, weeks, periodRows ->
+                // 学期管理里新建走本地队列：离线也能先建，联网后自动补推。
+                val termId = container.calendar.createTerm(
+                    name = name,
+                    startDate = monday,
+                    endDate = Terms.endDate(monday, weeks),
+                    firstWeekMonday = monday,
+                    timeZone = zone.id,
+                )
+                container.calendar.updateTermPeriods(termId, periodRows)
+            },
+            onUpdate = { term, name, monday, weeks, periodRows ->
+                container.calendar.updateTerm(term, name, monday, weeks)
+                container.calendar.updateTermPeriods(term.id, periodRows)
+            },
+            onDelete = { term -> container.calendar.deleteTerm(term) },
+        )
+    }
+
+    importUri?.let { uri ->
+        CalendarImportSheet(
+            repository = container.calendarImport,
+            uri = uri,
+            onDismiss = { importUri = null },
+            onImported = { count ->
+                importUri = null
+                if (count > 0) {
+                    anchor = today
+                    selected = today
+                }
+            },
+        )
     }
 
     moveTarget?.let { target ->

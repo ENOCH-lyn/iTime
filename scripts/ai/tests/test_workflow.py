@@ -2,6 +2,7 @@
 
 import contextlib
 import io
+import os
 import subprocess
 import sys
 import tempfile
@@ -186,6 +187,22 @@ class RepositoryTests(unittest.TestCase):
 
     def test_batch_crlf_allowed(self):
         self.assertEqual(self.file_errors("sample.bat", b"@echo off\r\n"), [])
+
+    def test_merge_conflict_markers_rejected(self):
+        data = b"<<<<<<< HEAD\nold\n=======\nnew\n>>>>>>> origin/main\n"
+        self.assertTrue(any("合并冲突" in error for error in self.file_errors("sample.md", data)))
+
+    def test_untracked_nonignored_file_scanned(self):
+        with mock.patch.object(common, "git_tracked_files", return_value=["new.py"]) as files:
+            self.assertEqual(check_files.tracked_files()[0], ["new.py"])
+            files.assert_called_once_with(include_untracked=True)
+
+    @unittest.skipUnless(os.name == "nt", "仅 Windows 批处理入口")
+    def test_windows_batch_executes_and_propagates_failure(self):
+        (self.root / "web").mkdir()
+        command = self.root / "verification entry.cmd"
+        command.write_bytes(b"@exit /b 7\r\n")
+        self.assertEqual(verify.run_command("Windows entry", [str(command)], "web"), 7)
 
 
 class VerificationTests(unittest.TestCase):

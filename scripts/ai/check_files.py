@@ -159,6 +159,9 @@ def check_repo():
             errors.append("F-03: `{0}` 不是合法 UTF-8".format(name))
             continue
 
+        if re.search(r"^(?:<{7} |={7}$|>{7} )", text, re.M):
+            errors.append("F-03: `{0}` 含未解决的 Git 合并冲突标记".format(name))
+
         for pattern, label in SECRET_PATTERNS:
             if pattern.search(text):
                 errors.append("F-05: `{0}` 疑似包含{1}".format(name, label))

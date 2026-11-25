@@ -1,6 +1,6 @@
 # iTime Web 实施与验证
 
-更新：2026-11-19。此文件记录已落地模块和真实验证，不替代[全量验收清单](iTime-产品验收清单.md)。2026-11-19 追加文档治理与 AI 控制层固化记录（M7-BX）。用户要求完整 Web 用户端与后台、逐模块提交、详细服务及真实 UI 测试。
+更新：2026-11-25。此文件记录已落地模块和真实验证，不替代[全量验收清单](iTime-产品验收清单.md)。2026-11-19 追加文档治理与 AI 控制层固化记录（M7-BX）。用户要求完整 Web 用户端与后台、逐模块提交、详细服务及真实 UI 测试。
 
 ## M1-A：服务运行基础
 
@@ -3627,14 +3627,16 @@ function tools 与长期记忆（ADR-014），S3 阶段再承载日历分钟精�
 - dry-run 明确显示未执行验证；修复服务端配置提示、命令启动失败处理与命令解析，服务端验证加入迁移一致性检查。
 - 增加 Git 换行规则及 LF、末尾换行、裸 `.env` 检查；扫描纳入未忽略的新文件。清理经逐文件比较确认的纯 CRLF 工作区变化；修复 10 个既有文件的末尾换行或异常换行，Python 文件核对 AST 不变。
 - 规范明确自动检查和人工事实核验边界，模板去掉虚假证据链接；增加 Windows/Linux、Python 3.9/3.13 的 CI 矩阵配置。
+- 合并远端 20 个后续提交，保留 Android 0.1.10、部署和服务端改进；解决 AGENTS 和需求矩阵冲突，恢复被压成一行的需求矩阵并纳入 APP-04/05/06。新增合并冲突标记门禁，补齐远端 17 份 JSON 测试数据的末尾换行，解析值不变。
+- 入口文档同步 Android 版本、需求版本与部署文件事实；本轮未核验远端既有测试数字和线上服务。
 
 验证命令与结果：
 
 | 命令 | 实际结果 | 范围 |
 | --- | --- | --- |
-| `python scripts/ai/cli.py test` | 46 项：45 通过、1 跳过 | 路径、重复写入、证据、索引、草稿、格式、失败退出、dry-run；Windows 不允许创建符号链接，该项跳过 |
+| `python scripts/ai/cli.py test` | 49 项：48 通过、1 跳过 | 路径、重复写入、证据、索引、草稿、格式、失败退出、dry-run；Windows 不允许创建符号链接，该项跳过 |
 | `python scripts/ai/cli.py docs` | 0 错误、0 警告 | 文件、结构、链接锚点 |
-| `python scripts/ai/cli.py links --verbose` | 110 个 Markdown、0 错误、0 警告，5 个外部链接跳过 | 新建本计划之前的检查 |
+| `python scripts/ai/cli.py links --verbose` | 112 个 Markdown、0 错误、0 警告，5 个外部链接跳过 | 合并远端后的检查 |
 | `scripts/ai.ps1 docs` | 通过 | Windows 包装入口 |
 | `python scripts/ai/cli.py verify server --dry-run` | 仅预览，明确未执行 | Ruff、pytest、alembic check、build 命令 |
 | `python scripts/ai/cli.py verify web --dry-run` | 仅预览，明确未执行 | 前端构建命令 |

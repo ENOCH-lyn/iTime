@@ -12,7 +12,7 @@ iTime 把「任务 / 课表与日历 / AI 对话 / 执行记录 / 复盘与长�
   <img alt="Android" src="https://img.shields.io/badge/Android-Kotlin%20%2B%20Compose%20M3-3ddc84">
 </p>
 
-> 当前状态：Web 首版功能闭环（M1—M8-A）已完成并通过真实浏览器与性能基线验证；原生 Android 客户端完成首轮（v0.1，模拟器主流程验收）。2026-11-12 维护者确认收敛范围：iOS 客户端、业务提醒、M8-B 备份恢复、M8-C 生产发布、正式模型质量评测与实体设备验收移出本项目。详见[实施与验证](doc/验收/iTime-Web实施与验证.md)。
+> 当前状态：Web 首版功能闭环（M1—M8-A）已完成并通过真实浏览器与性能基线验证；原生 Android 客户端迭代到 v0.1.10，已加入截图导入、AI 附件、学期管理和节次排课（既有模拟器验收记录，本轮未重跑）。2026-11-12 维护者确认收敛范围：iOS 客户端、业务提醒、M8-B 备份恢复、M8-C 生产发布、正式模型质量评测与实体设备验收移出本项目。详见[实施与验证](doc/验收/iTime-Web实施与验证.md)。
 
 ## 目录
 
@@ -174,6 +174,14 @@ uv run python -m itime.admin.cli create --email admin@example.com
 
 设置链接打开 `/admin/setup`，完成后从 `/admin/login` 进入；不要通过普通注册提升管理员。
 
+### 生产部署
+
+Web（Nginx + Vue 构建产物）+ API + PostgreSQL 的容器化部署见
+[服务器 Docker 部署](doc/部署/iTime-服务器Docker部署.md)：Web 容器是唯一公网入口
+（`127.0.0.1:18000`），同源代理 `/api/` 到内部 API 容器，配合 Cloudflare Tunnel 暴露 HTTPS。
+复制 `.env.prod.example` 为 `.env.prod`、生成四个独立 Fernet 密钥后执行
+`docker compose -f compose.prod.yaml --env-file .env.prod up -d --build`。
+
 ## 配置
 
 - 本地配置放在仓库根目录 `.env.local`（已被 `.gitignore` 忽略），从 `.env.example` 复制后修改；初始化脚本不会覆盖已有文件。
@@ -218,7 +226,7 @@ cd android
 ## 文档
 
 - [文档索引](doc/README.md) —— 需求、架构、设计、计划、测试与验收的入口
-- [需求规格说明书](doc/需求/iTime-需求规格说明书.md) —— 当前产品基线（版本 0.4）
+- [需求规格说明书](doc/需求/iTime-需求规格说明书.md) —— 当前产品基线（版本 0.8）
 - [需求追踪矩阵](doc/需求/iTime-需求追踪矩阵.md) —— 需求 → 设计 → 用例 → 阶段
 - [架构决策记录](doc/架构/iTime-ADR架构决策文档.md) —— 已确认边界与待比较方案
 - [计划索引](doc/计划/README.md) —— 各阶段计划、状态与证据入口
@@ -235,7 +243,7 @@ cd android
 | M5—M6 | 订阅冲突、执行 / 困难、复盘与记忆、统计、同步、导出、注销 | 已完成 |
 | M7 | 完整 Web 闭环与真实浏览器回归 | 已完成 |
 | M8-A | 性能、容量与耐久基线（2 vCPU / 4 GiB 隔离环境） | 已完成 |
-| Android v0.1 | 原生客户端、离线优先、同步、AI 线上、宽屏适配 | 已完成（模拟器验收） |
+| Android v0.1.10 | 原生客户端、离线同步、AI 附件、课表截图、学期与节次管理 | 远端已有实现及模拟器验收记录，本轮未重跑 |
 | 范围收敛（2026-11-12） | iOS 客户端、业务提醒、M8-B 备份恢复、M8-C 生产发布、正式模型质量评测、实体设备验收 | 已移出范围 |
 
 已知限制：Android 离线冷启动以外的弱网矩阵未验证；TalkBack 仅验证焦点框。Android 测试结果以 `android/` 源码测试与本节命令的实际执行为准。
