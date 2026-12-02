@@ -3629,6 +3629,7 @@ function tools 与长期记忆（ADR-014），S3 阶段再承载日历分钟精�
 - 规范明确自动检查和人工事实核验边界，模板去掉虚假证据链接；增加 Windows/Linux、Python 3.9/3.13 的 CI 矩阵配置。
 - 合并远端 20 个后续提交，保留 Android 0.1.10、部署和服务端改进；解决 AGENTS 和需求矩阵冲突，恢复被压成一行的需求矩阵并纳入 APP-04/05/06。新增合并冲突标记门禁，补齐远端 17 份 JSON 测试数据的末尾换行，解析值不变。
 - 入口文档同步 Android 版本、需求版本与部署文件事实；本轮未核验远端既有测试数字和线上服务。
+- GitHub Actions 首次运行记录显示 Ubuntu 26.04 未提供 setup-python 所需 Python 3.9，矩阵默认 fail-fast 因而取消其余组合。已将 Linux runner 固定为 Ubuntu 24.04，并关闭 fail-fast；本地控制层检查通过，修复后的 GitHub Actions 尚待远端运行。
 
 验证命令与结果：
 
@@ -3646,4 +3647,4 @@ function tools 与长期记忆（ADR-014），S3 阶段再承载日历分钟精�
 
 - 脚本：[控制层入口](../../scripts/ai/README.md)；回归：[工作流测试](../../scripts/ai/tests/test_workflow.py)。
 - 计划：[复核计划](../计划/iTime-AI控制层复核实施计划.md)。
-- 未完成或限制：服务端业务测试、Web 构建/Playwright、Android 单测本轮未执行；CI 矩阵仅修改配置。模板结构不能证明执行事实，档案只读仍需差异审查。仓库局部 GitHub 认证入口不存在，未推送。
+- 未完成或限制：服务端业务测试、Web 构建/Playwright、Android 单测本轮未执行；修复后的 CI 矩阵等待远端运行。模板结构不能证明执行事实，档案只读仍需差异审查。
