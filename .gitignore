@@ -4,6 +4,7 @@
 !.env.example
 !.env.*.example
 .local/
+.tmp/
 .credentials/
 *.pem
 *.key

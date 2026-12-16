@@ -12,7 +12,7 @@ iTime 把「任务 / 课表与日历 / AI 对话 / 执行记录 / 复盘与长�
   <img alt="Android" src="https://img.shields.io/badge/Android-Kotlin%20%2B%20Compose%20M3-3ddc84">
 </p>
 
-> 当前状态：Web 首版功能闭环（M1—M8-A）已完成并通过真实浏览器与性能基线验证；原生 Android 客户端完成首轮（v0.1，模拟器主流程验收）。2026-11-12 维护者确认收敛范围：iOS 客户端、业务提醒、M8-B 备份恢复、M8-C 生产发布、正式模型质量评测与实体设备验收移出本项目。详见[实施与验证](doc/验收/iTime-Web实施与验证.md)。
+> 当前状态：Web 首版功能闭环（M1—M8-A）已完成并通过真实浏览器与性能基线验证；原生 Android 客户端迭代到 v0.1.10，已加入截图导入、AI 附件、学期管理和节次排课（既有模拟器验收记录，本轮未重跑）。2026-11-12 维护者确认收敛范围：iOS 客户端、业务提醒、M8-B 备份恢复、M8-C 生产发布、正式模型质量评测与实体设备验收移出本项目。详见[实施与验证](doc/验收/iTime-Web实施与验证.md)。
 
 ## 目录
 
@@ -219,18 +219,21 @@ cd android
 ./gradlew :app:connectedDebugAndroidTest
 ```
 
-截至 2026-11-12：Android JVM 单测 30 个、仪器测试 33 个通过；Web Chromium 全量 Playwright `317 passed, 22 skipped`（339 项收集，22 项为既有 desktop-only/慢用例跳过），真实 Edge 154 关键路径 `28 passed`（三视口）；服务端 pytest 覆盖真实 PostgreSQL、HTTP、邮件与 worker。数字与证据以[实施与验证](doc/验收/iTime-Web实施与验证.md)与 Android 验收记录为准，不以本文代替执行结果。
+截至 2026-11-12：Android JVM 单测 30 个、仪器测试 33 个通过；Web Chromium 全量 Playwright `317 passed, 22 skipped`（339 项收集，22 项为既有 desktop-only/慢用例跳过），真实 Edge 154 关键路径 `28 passed`（三视口）；服务端 pytest 覆盖真实 PostgreSQL、HTTP、邮件与 worker。数字与证据以[实施与验证](doc/验收/iTime-Web实施与验证.md)、[测试执行记录](doc/验收/iTime-测试执行记录.md)和本文件测试命令的实际执行结果为准，不以本文代替执行结果。AI 代理可直接运行 `python scripts/ai/cli.py verify server|web|android`，命令与退出码由脚本统一处理。
 
 性能基线只允许在专用 Docker context、随机测试库和 `ITIME_ENVIRONMENT=test` 下运行，详见 [cloud.md](cloud.md)；本地受控结果不代表公网或正式供应商 SLO。
 
 ## 文档
 
 - [文档索引](doc/README.md) —— 需求、架构、设计、计划、测试与验收的入口
-- [需求规格说明书](doc/需求/iTime-需求规格说明书.md) —— 当前产品基线（版本 0.3）
+- [需求规格说明书](doc/需求/iTime-需求规格说明书.md) —— 当前产品基线（版本 0.8）
 - [需求追踪矩阵](doc/需求/iTime-需求追踪矩阵.md) —— 需求 → 设计 → 用例 → 阶段
 - [架构决策记录](doc/架构/iTime-ADR架构决策文档.md) —— 已确认边界与待比较方案
+- [计划索引](doc/计划/README.md) —— 各阶段计划、状态与证据入口
 - [实施与验证](doc/验收/iTime-Web实施与验证.md) —— 真实执行证据与未完成项
-- [AI 协作规范](AGENTS.md) —— 事实优先级、工程约束与完成标准
+- [测试执行记录](doc/验收/iTime-测试执行记录.md) —— 测试专项执行记录
+- [AI 控制层规范](doc/规范/AI控制层规范.md) —— 事实优先级、计划/日志分离、约束与脚本
+- [AI 协作规范](AGENTS.md) —— 入口、硬约束与完成标准
 
 ## 项目状态与路线图
 
@@ -240,10 +243,10 @@ cd android
 | M5—M6 | 订阅冲突、执行 / 困难、复盘与记忆、统计、同步、导出、注销 | 已完成 |
 | M7 | 完整 Web 闭环与真实浏览器回归 | 已完成 |
 | M8-A | 性能、容量与耐久基线（2 vCPU / 4 GiB 隔离环境） | 已完成 |
-| Android v0.1 | 原生客户端、离线优先、同步、AI 线上、宽屏适配 | 已完成（模拟器验收） |
+| Android v0.1.10 | 原生客户端、离线同步、AI 附件、课表截图、学期与节次管理 | 远端已有实现及模拟器验收记录，本轮未重跑 |
 | 范围收敛（2026-11-12） | iOS 客户端、业务提醒、M8-B 备份恢复、M8-C 生产发布、正式模型质量评测、实体设备验收 | 已移出范围 |
 
-已知限制：Android 离线冷启动以外的弱网矩阵未验证；TalkBack 仅验证焦点框。详见[实施与验证](doc/验收/iTime-Web实施与验证.md)。
+已知限制：Android 离线冷启动以外的弱网矩阵未验证；TalkBack 仅验证焦点框。Android 测试结果以 `android/` 源码测试与本节命令的实际执行为准。
 
 ## 贡献
 
@@ -252,6 +255,7 @@ cd android
 3. 业务逻辑、数据持久化、鉴权、同步等行为变更需附对应测试；不要只提交页面或模拟数据。
 4. 不提交 `.env.local`、token、密钥或测试用户隐私数据；测试使用本地隔离数据库。
 5. 文档与实现同步：需求/设计/测试/验收发生语义变化时更新对应文档，而不是让 README 单独描述。
+6. 提交前运行 `python scripts/ai/cli.py docs`；服务端、前端与 Android 验证分别使用 `verify server|web|android`，真实结果写入验收日志。
 
 ## 安全
 
