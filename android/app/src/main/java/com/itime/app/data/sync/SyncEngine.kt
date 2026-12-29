@@ -45,6 +45,9 @@ import com.itime.app.data.remote.TaskLifecycleBody
 import com.itime.app.data.remote.TaskUpdateBody
 import com.itime.app.data.remote.TermCreateBody
 import com.itime.app.data.remote.TermDto
+import com.itime.app.data.remote.TermPeriodBody
+import com.itime.app.data.remote.TermPeriodsBody
+import com.itime.app.data.remote.TermUpdateBody
 import com.itime.app.data.remote.TimeSettingsDto
 import com.itime.app.data.remote.TimeSettingsUpdateBody
 import com.itime.app.data.session.SessionStore
@@ -410,7 +413,55 @@ class SyncEngine(
                         time_zone = payload.timeZone ?: defaultZone(),
                     ),
                 )
-                applyTerm(op.entityId, term)
+                applyTerm(op.entityId, term, force = true)
+            }
+            Intent.TERM_UPDATE -> {
+                val payload = json.decodeFromString(TermUpdatePayload.serializer(), op.payloadJson)
+                val term = api.updateTerm(
+                    op.entityId,
+                    TermUpdateBody(
+                        operation_id = op.operationId,
+                        expected_version = currentTermVersion(op.entityId),
+                        name = payload.name,
+                        start_date = payload.startDate,
+                        end_date = payload.endDate,
+                        first_week_monday = payload.firstWeekMonday,
+                        time_zone = payload.timeZone ?: defaultZone(),
+                    ),
+                )
+                applyTerm(op.entityId, term, force = true)
+            }
+            Intent.TERM_DELETE -> {
+                try {
+                    api.deleteTerm(op.entityId)
+                } catch (error: ApiException) {
+                    // 本地临时学期还没推到服务端就删掉时会 404：等同已删除，继续清本地。
+                    if (error.code != "term_not_found") throw error
+                }
+                db.withTransaction {
+                    db.seriesDao().deleteForTerm(op.entityId)
+                    db.termDao().deletePeriods(op.entityId)
+                    db.termDao().delete(op.entityId)
+                }
+            }
+            Intent.TERM_PERIODS -> {
+                val payload = json.decodeFromString(TermPeriodsPayload.serializer(), op.payloadJson)
+                val term = api.replaceTermPeriods(
+                    op.entityId,
+                    TermPeriodsBody(
+                        operation_id = op.operationId,
+                        expected_version = currentTermVersion(op.entityId),
+                        periods = payload.periods.map { item ->
+                            TermPeriodBody(
+                                period_number = item.periodNumber,
+                                name = item.name,
+                                starts_at = item.startsAt,
+                                ends_at = item.endsAt,
+                            )
+                        },
+                    ),
+                )
+                applyTerm(op.entityId, term, force = true)
             }
             Intent.SETTINGS_UPDATE -> {
                 val payload = json.decodeFromString(SettingsUpdatePayload.serializer(), op.payloadJson)
@@ -701,6 +752,14 @@ class SyncEngine(
             when (entity.entity_type) {
                 "task" -> db.taskDao().delete(entity.entity_id)
                 "project" -> Unit
+                "term" -> {
+                    // 学期删除会连带课程：服务端批量删课程不发单独事件，本地一起清。
+                    db.withTransaction {
+                        db.seriesDao().deleteForTerm(entity.entity_id)
+                        db.termDao().deletePeriods(entity.entity_id)
+                        db.termDao().delete(entity.entity_id)
+                    }
+                }
                 "calendar_series" -> db.seriesDao().delete(entity.entity_id)
                 "calendar_exception" -> db.exceptionDao().delete(entity.entity_id)
                 "calendar_addition" -> db.additionDao().delete(entity.entity_id)
@@ -774,12 +833,60 @@ class SyncEngine(
         db.seriesDao().upsert(series.toEntity())
     }
 
-    private suspend fun applyTerm(localId: String, term: TermDto) {
+    /**
+     * 学期以本地临时 id 新建，服务端确认后换成真实 id。
+     *
+     * 临时行必须删掉，否则学期管理里会出现两个一模一样的学期；离线期间
+     * 挂在这个学期上的课程（本地行 + 还没推出去的 series 写入）也要一起改挂。
+     */
+    private suspend fun applyTerm(localId: String, term: TermDto, force: Boolean = false) {
+        if (!force && localId == term.id && hasPendingOps(term.id)) return
         db.withTransaction {
             db.termDao().upsertAll(listOf(term.toEntity()))
             db.termDao().upsertPeriods(term.toPeriods())
             if (localId != term.id) {
+                db.seriesDao().remapTerm(localId, term.id)
+                db.termDao().deletePeriods(localId)
+                db.termDao().delete(localId)
                 db.outboxDao().remapEntity(localId, term.id)
+                remapQueuedTermReferences(localId, term.id)
+            }
+        }
+    }
+
+    /** 改写还排着队的课程写入，让它们指向学期的真实 id。 */
+    private suspend fun remapQueuedTermReferences(oldId: String, realId: String) {
+        db.outboxDao().all().forEach { queued ->
+            if (queued.state != "pending" && queued.state != "failed") return@forEach
+            when (queued.intent) {
+                Intent.SERIES_CREATE -> {
+                    val payload = runCatching {
+                        json.decodeFromString(SeriesCreatePayload.serializer(), queued.payloadJson)
+                    }.getOrNull() ?: return@forEach
+                    if (payload.termId == oldId) {
+                        db.outboxDao().updatePayload(
+                            queued.operationId,
+                            json.encodeToString(
+                                SeriesCreatePayload.serializer(),
+                                payload.copy(termId = realId),
+                            ),
+                        )
+                    }
+                }
+                Intent.SERIES_UPDATE -> {
+                    val payload = runCatching {
+                        json.decodeFromString(SeriesUpdatePayload.serializer(), queued.payloadJson)
+                    }.getOrNull() ?: return@forEach
+                    if (payload.termId == oldId) {
+                        db.outboxDao().updatePayload(
+                            queued.operationId,
+                            json.encodeToString(
+                                SeriesUpdatePayload.serializer(),
+                                payload.copy(termId = realId),
+                            ),
+                        )
+                    }
+                }
             }
         }
     }
@@ -841,6 +948,9 @@ class SyncEngine(
 
     private suspend fun currentSeriesVersion(seriesId: String): Int =
         db.seriesDao().find(seriesId)?.version ?: 1
+
+    private suspend fun currentTermVersion(termId: String): Int =
+        db.termDao().find(termId)?.version ?: 1
 
     private suspend fun defaultZone(): String =
         db.settingsDao().get()?.timeZone ?: "Asia/Shanghai"

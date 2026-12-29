@@ -20,7 +20,13 @@ import com.itime.app.data.sync.SeriesUpdatePayload
 import com.itime.app.data.sync.SettingsUpdatePayload
 import com.itime.app.data.sync.SyncEngine
 import com.itime.app.data.sync.TermCreatePayload
+import com.itime.app.data.sync.TermDeletePayload
+import com.itime.app.data.sync.TermPeriodItem
+import com.itime.app.data.sync.TermPeriodsPayload
+import com.itime.app.data.sync.TermUpdatePayload
+import com.itime.app.domain.PeriodInput
 import com.itime.app.domain.SeriesDraft
+import com.itime.app.domain.TermPeriods
 import kotlinx.coroutines.flow.Flow
 import kotlinx.serialization.json.Json
 import java.time.LocalDate
@@ -39,6 +45,7 @@ class CalendarRepository(
     fun observeAllExceptions(): Flow<List<ExceptionEntity>> = db.exceptionDao().observeAll()
     fun observeAdditions(): Flow<List<AdditionEntity>> = db.additionDao().observeAll()
     fun observeTerms(): Flow<List<TermEntity>> = db.termDao().observeAll()
+    fun observeTermPeriods(): Flow<List<TermPeriodEntity>> = db.termDao().observeAllPeriods()
     fun observeProjects(): Flow<List<ProjectEntity>> = db.projectDao().observeAll()
     fun observeTimeSettings(): Flow<TimeSettingsEntity?> = db.settingsDao().observe()
 
@@ -235,6 +242,79 @@ class CalendarRepository(
         return localId
     }
 
+    /**
+     * 改学期名称或起止周。本地先落库，服务端确认后版本号以服务端为准；
+     * 排队的写入还没推上去之前，拉取到的旧学期不会把本地改动盖回去。
+     */
+    suspend fun updateTerm(
+        term: TermEntity,
+        name: String,
+        firstWeekMonday: LocalDate,
+        weeks: Int,
+    ) {
+        val end = firstWeekMonday.plusWeeks(weeks.toLong()).minusDays(1)
+        db.withTransaction {
+            db.termDao().upsertAll(
+                listOf(
+                    term.copy(
+                        name = name.trim(),
+                        startDate = firstWeekMonday.toString(),
+                        endDate = end.toString(),
+                        firstWeekMonday = firstWeekMonday.toString(),
+                    ),
+                ),
+            )
+            db.outboxDao().upsert(
+                OutboxEntity(
+                    operationId = UUID.randomUUID().toString(),
+                    entityType = Intent.ENTITY_TERM,
+                    entityId = term.id,
+                    intent = Intent.TERM_UPDATE,
+                    payloadJson = json.encodeToString(
+                        TermUpdatePayload.serializer(),
+                        TermUpdatePayload(
+                            name = name.trim(),
+                            startDate = firstWeekMonday.toString(),
+                            endDate = end.toString(),
+                            firstWeekMonday = firstWeekMonday.toString(),
+                            timeZone = term.timeZone,
+                        ),
+                    ),
+                    baseVersion = term.version,
+                    createdAt = System.currentTimeMillis(),
+                ),
+            )
+        }
+        sync.requestSync("local-term-update")
+    }
+
+    /**
+     * 删除学期。服务端会连带删掉该学期下的课程，所以本地也要一起清掉，
+     * 否则要等到下次快照重置才会消失。
+     */
+    suspend fun deleteTerm(term: TermEntity) {
+        db.withTransaction {
+            db.seriesDao().deleteForTerm(term.id)
+            db.termDao().deletePeriods(term.id)
+            db.termDao().delete(term.id)
+            db.outboxDao().upsert(
+                OutboxEntity(
+                    operationId = UUID.randomUUID().toString(),
+                    entityType = Intent.ENTITY_TERM,
+                    entityId = term.id,
+                    intent = Intent.TERM_DELETE,
+                    payloadJson = json.encodeToString(
+                        TermDeletePayload.serializer(),
+                        TermDeletePayload(),
+                    ),
+                    baseVersion = term.version,
+                    createdAt = System.currentTimeMillis(),
+                ),
+            )
+        }
+        sync.requestSync("local-term-delete")
+    }
+
     suspend fun updateTimeZone(timeZone: String) {
         val settings = db.settingsDao().get()
         db.withTransaction {
@@ -259,6 +339,51 @@ class CalendarRepository(
         sync.requestSync("local-timezone")
     }
 
+    /**
+     * 整表替换学期节次。本地先落库（课表编辑器立刻能按节次选），
+     * 再把 `term.periods` 排进 outbox；离线也能改，联网补推。
+     */
+    suspend fun updateTermPeriods(termId: String, periods: List<PeriodInput>) {
+        val term = db.termDao().find(termId) ?: return
+        val rows = periods.sortedBy { it.periodNumber }.map { period ->
+            TermPeriodEntity(
+                termId = termId,
+                periodNumber = period.periodNumber,
+                name = period.name.trim(),
+                startsAt = TermPeriods.toWire(period.startsAt),
+                endsAt = TermPeriods.toWire(period.endsAt),
+            )
+        }
+        db.withTransaction {
+            db.termDao().deletePeriods(termId)
+            if (rows.isNotEmpty()) db.termDao().upsertPeriods(rows)
+            db.outboxDao().upsert(
+                OutboxEntity(
+                    operationId = UUID.randomUUID().toString(),
+                    entityType = Intent.ENTITY_TERM,
+                    entityId = termId,
+                    intent = Intent.TERM_PERIODS,
+                    payloadJson = json.encodeToString(
+                        TermPeriodsPayload.serializer(),
+                        TermPeriodsPayload(
+                            periods = rows.map { row ->
+                                TermPeriodItem(
+                                    periodNumber = row.periodNumber,
+                                    name = row.name,
+                                    startsAt = row.startsAt,
+                                    endsAt = row.endsAt,
+                                )
+                            },
+                        ),
+                    ),
+                    baseVersion = term.version,
+                    createdAt = System.currentTimeMillis(),
+                ),
+            )
+        }
+        sync.requestSync("local-term-periods")
+    }
+
     suspend fun periods(termId: String): List<TermPeriodEntity> = db.termDao().periods(termId)
 }
 
@@ -271,9 +396,11 @@ private fun SeriesDraft.toPayload(): SeriesCreatePayload = SeriesCreatePayload(
     location = location.trim(),
     busy = busy,
     timeZone = null,
-    startDate = startDate.toString(),
-    startsAt = startsAt.toString(),
-    endsAt = endsAt.toString(),
+    // 课程的起始日由服务端按「学期第一周 + 周次 + 星期」推导，显式传会被判为不一致。
+    startDate = if (kind == "course") null else startDate.toString(),
+    // 按节次排课时服务端用节次表算时间，显式时刻要留空（否则 period_time_conflict）。
+    startsAt = if (startPeriodNumber != null) null else startsAt.toString(),
+    endsAt = if (endPeriodNumber != null) null else endsAt.toString(),
     endDayOffset = endDayOffset,
     startPeriodNumber = startPeriodNumber,
     endPeriodNumber = endPeriodNumber,
@@ -289,9 +416,9 @@ private fun SeriesDraft.toUpdatePayload(): SeriesUpdatePayload = SeriesUpdatePay
     location = location.trim(),
     busy = busy,
     timeZone = null,
-    startDate = startDate.toString(),
-    startsAt = startsAt.toString(),
-    endsAt = endsAt.toString(),
+    startDate = if (kind == "course") null else startDate.toString(),
+    startsAt = if (startPeriodNumber != null) null else startsAt.toString(),
+    endsAt = if (endPeriodNumber != null) null else endsAt.toString(),
     endDayOffset = endDayOffset,
     startPeriodNumber = startPeriodNumber,
     endPeriodNumber = endPeriodNumber,
