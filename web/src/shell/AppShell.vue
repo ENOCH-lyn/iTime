@@ -2,6 +2,7 @@
 import { computed, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { LogOut, Settings as SettingsIcon } from 'lucide-vue-next'
+import SyncStatusIndicator from '../components/SyncStatusIndicator.vue'
 import ProductNavigation from '../components/ProductNavigation.vue'
 import { identity } from '../lib/auth'
 import type { ProductArea } from '../lib/product-navigation'
@@ -63,6 +64,7 @@ function onAccountCommand(command: string | number | object) {
         <h1 class="app-shell-title" tabindex="-1">{{ title }}</h1>
         <div class="app-shell-actions">
           <slot name="actions" />
+          <SyncStatusIndicator />
           <ElDropdown
             trigger="click"
             placement="bottom-end"

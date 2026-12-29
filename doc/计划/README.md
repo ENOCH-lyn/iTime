@@ -33,6 +33,7 @@
 | [iTime-ChatFirst界面重构实施计划.md](iTime-ChatFirst界面重构实施计划.md) | M7 | 已完成 | [M7-F：Chat-first 界面重构与视觉门禁](../验收/iTime-Web实施与验证.md#m7-fchat-first-界面重构与视觉门禁) |
 | [iTime-ElementPlus与文案迁移实施计划.md](iTime-ElementPlus与文案迁移实施计划.md) | M7 | 已完成 | [M7-BQ：Material 3 界面重写](../验收/iTime-Web实施与验证.md#m7-bqmaterial-3-界面重写) |
 | [iTime-M7完整Web闭环实施计划.md](iTime-M7完整Web闭环实施计划.md) | M7 | 已完成 | [M7-D：完整 Web 用户闭环与真实 Chrome/Edge 兼容](../验收/iTime-Web实施与验证.md#m7-d完整-web-用户闭环与真实-chromeedge-兼容) |
+| [iTime-后台日志与离线冲突处理实施计划.md](iTime-后台日志与离线冲突处理实施计划.md) | M7-GS | 已完成 | [后台日志与离线冲突复测](../验收/iTime-Web实施与验证.md#m7-gs后台日志与离线冲突处理) |
 | [iTime-M8备份与恢复实施计划.md](iTime-M8备份与恢复实施计划.md) | M8 | 已移出范围 | [范围收敛决定](../需求/iTime-需求规格说明书.md) |
 | [iTime-M8性能与容量基线实施计划.md](iTime-M8性能与容量基线实施计划.md) | M8 | 已完成 | [M8-A：固定资源性能与容量基线](../验收/iTime-Web实施与验证.md#m8-a固定资源性能与容量基线) |
 | [iTime-learning实施计划.md](iTime-learning实施计划.md) | M9 | 已完成 | [验证记录](../验收/iTime-Web实施与验证.md#m9-a个性化学习推荐融合) |

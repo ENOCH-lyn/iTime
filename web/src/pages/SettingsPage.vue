@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
-import { useRouter } from 'vue-router'
+import { computed, onMounted, ref, watch } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 import { ExternalLink, LogOut } from 'lucide-vue-next'
 import AIUsageBar from '../components/AIUsageBar.vue'
+import SyncSettings from '../components/SyncSettings.vue'
 import MemorySettingsPanel from '../components/MemorySettingsPanel.vue'
 import PasswordSettings from '../components/PasswordSettings.vue'
 import StatusMessage from '../components/StatusMessage.vue'
@@ -14,6 +15,11 @@ import { getTimeSettings, saveTimeSettings, type TimeSettings } from '../lib/cal
 import { fontSize, theme } from '../lib/appearance'
 
 const router = useRouter()
+const route = useRoute()
+const syncSection = ref<HTMLElement>()
+watch([syncSection, () => route.hash], ([element, hash]) => {
+  if (element && hash === '#sync') element.scrollIntoView({ block: 'start' })
+}, { flush: 'post' })
 const { pendingLogout, logoutError, logout } = useAppShell()
 const passwordOpen = ref(false)
 const booted = ref(false)
@@ -112,6 +118,11 @@ onMounted(async () => {
               </button>
             </div>
           </div>
+        </section>
+
+        <section id="sync" ref="syncSection" class="st-section" aria-labelledby="st-sync-title">
+          <h2 id="st-sync-title" class="st-heading">同步管理</h2>
+          <SyncSettings class="st-card" />
         </section>
 
         <section class="st-section" aria-labelledby="st-usage-title">

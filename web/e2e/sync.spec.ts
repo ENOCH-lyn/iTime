@@ -25,9 +25,10 @@ function watchRuntime(page: Page) {
 }
 
 async function screenshot(page: Page, info: TestInfo, name: string) {
-  await mkdir('/tmp/itime-ui-evidence', { recursive: true })
+  const evidence = process.env.ITIME_E2E_EVIDENCE ?? '/tmp/itime-ui-evidence'
+  await mkdir(evidence, { recursive: true })
   await page.screenshot({
-    path: `/tmp/itime-ui-evidence/${info.project.name}-sync-${name}.png`,
+    path: `${evidence}/${info.project.name}-sync-${name}.png`,
     fullPage: true,
     animations: 'disabled',
   })
@@ -63,9 +64,12 @@ async function account(page: Page, request: APIRequestContext) {
   await page.getByLabel('邮箱', { exact: true }).fill(address)
   await page.getByLabel('密码', { exact: true }).fill(password)
   await page.getByLabel('确认密码', { exact: true }).fill(password)
+  const registration = page.waitForResponse(r => r.url().endsWith('/auth/register') && r.request().method() === 'POST')
   await page.getByRole('button', { name: '创建账号', exact: true }).click()
-  await page.goto(await mailLink(request, address))
-  await expect(page).toHaveURL('/ai')
+  if ((await (await registration).json()).verification_required) {
+    await page.goto(await mailLink(request, address))
+  }
+  await expect(page).toHaveURL('/calendar')
   const session = await (await page.request.get('/api/v1/auth/me')).json()
   return { ...session, email: address }
 }
@@ -75,7 +79,7 @@ async function login(page: Page, email: string) {
   await page.getByLabel('邮箱', { exact: true }).fill(email)
   await page.getByLabel('密码', { exact: true }).fill(password)
   await page.getByRole('button', { name: '登录', exact: true }).click()
-  await expect(page).toHaveURL('/ai')
+  await expect(page).toHaveURL('/calendar')
 }
 
 async function createTask(page: Page, csrf: string, title: string) {
@@ -471,6 +475,78 @@ test('offline step conflict stays visible until explicitly discarded', async ({
   }
 })
 
+test('重复任务完成后可丢弃离线冲突且保留服务端状态', async ({
+  page, request, context, browser,
+}, info) => {
+  const session = await account(page, request)
+  const title = '英语复习 · 每日阅读'
+  const task = await createTask(page, session.csrf_token, title)
+  const date = futureDate(0)
+  await makeTaskRecurring(page, session.csrf_token, task, date)
+  const other = await browser.newContext()
+  const second = await other.newPage()
+  const queue = () => page.evaluate(id =>
+    JSON.parse(localStorage.getItem('itime-sync-queue:' + id) ?? '[]').length, session.user.id)
+  const read = async () => {
+    const response = await second.request.get(
+      `/api/v1/task-occurrences?start=${date}&end=${futureDate(1)}`,
+    )
+    expect(response.ok()).toBeTruthy()
+    return (await response.json()).items.find(
+      (item: { task_id: string; due_date: string }) => item.task_id === task.id && item.due_date === date,
+    )
+  }
+  try {
+    await login(second, session.email)
+    for (const tab of [page, second]) {
+      await tab.goto('/calendar')
+      await tab.locator('button[data-event-id]').filter({ hasText: title }).first().click()
+      await expect(tab.getByText('本次步骤', { exact: true })).toBeVisible()
+    }
+    await context.setOffline(true)
+    await page.getByLabel('离线可见步骤', { exact: true }).check()
+    await expect(page.getByLabel(/1 项待同步/)).toBeVisible()
+    expect(await queue()).toBe(1)
+    await screenshot(page, info, 'offline')
+    await second.getByRole('button', { name: '标为完成', exact: true }).click()
+    await expect.poll(async () => (await read())?.status).toBe('completed')
+    const before = await read()
+    const success = second.getByText('任务实例已完成。', { exact: true }).first()
+    await expect(success).toBeVisible()
+    await success.scrollIntoViewIfNeeded()
+    await screenshot(second, info, 'completed')
+    const rejected = page.waitForResponse(r =>
+      r.url().endsWith('/sync/task-occurrences/steps/completion') && r.status() === 409)
+    await context.setOffline(false)
+    expect((await (await rejected).json()).error.code).toBe('task_occurrence_not_open')
+    const warning = page.getByLabel(/1 项冲突/)
+    await expect(warning).toBeVisible()
+    const close = page.getByRole('button', { name: '关闭详情' })
+    if (await close.isVisible()) await close.click()
+    await warning.hover()
+    await expect(page.getByRole('tooltip')).toContainText('1 项冲突')
+    await screenshot(page, info, 'warning')
+    await warning.click()
+    await expect(page.getByRole('heading', { name: '同步冲突' })).toBeVisible()
+    await expect(page.locator('#sync')).toContainText(title)
+    await expect(page.locator('#sync')).toContainText('离线可见步骤')
+    await expect(page.locator('#sync')).toContainText('已经完成或跳过')
+    expect(await queue()).toBe(1)
+    await screenshot(page, info, 'conflict')
+    await page.getByRole('button', { name: '丢弃此操作' }).click()
+    await expect(page.getByText('已同步', { exact: true })).toBeVisible()
+    await expect(page.locator('#sync')).toContainText('0 项待同步')
+    expect(await queue()).toBe(0)
+    expect(await read()).toMatchObject({
+      status: 'completed', completed_step_ids: before.completed_step_ids,
+      occurrence_version: before.occurrence_version, task_version: before.task_version,
+    })
+    await screenshot(page, info, 'resolved')
+  } finally {
+    await other.close()
+  }
+})
+
 test('recurring occurrence step queues offline without changing the template', async ({
   page,
   request,
@@ -479,18 +555,11 @@ test('recurring occurrence step queues offline without changing the template', a
   const session = await account(page, request)
   const marker = `重复实例同步 ${randomUUID()}`
   const task = await createTask(page, session.csrf_token, marker)
-  const date = futureDate(2)
+  const date = futureDate(0)
   await makeTaskRecurring(page, session.csrf_token, task, date)
 
   await page.goto('/calendar')
-  await page.getByLabel('跳转日期').fill(date)
-  const daySelector = (page.viewportSize()?.width ?? 0) <= 840
-    ? '.agenda-day'
-    : '.calendar-day'
-  const day = page.locator(daySelector).filter({
-    has: page.locator(`time[datetime="${date}"]`),
-  })
-  await day.getByRole('button').filter({ hasText: marker }).click()
+  await page.locator('button[data-event-id]').filter({ hasText: marker }).first().click()
   await expect(page.getByRole('heading', { name: '本次步骤' })).toBeVisible()
 
   await context.setOffline(true)

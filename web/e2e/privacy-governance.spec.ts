@@ -3,7 +3,7 @@ import { expect, test, type APIRequestContext, type Page, type TestInfo } from '
 import { createHmac, randomUUID } from 'node:crypto'
 import { mkdir, readFile } from 'node:fs/promises'
 
-const evidence = '/tmp/itime-ui-evidence'
+const evidence = process.env.ITIME_E2E_EVIDENCE ?? '/tmp/itime-ui-evidence'
 const password = 'Valid-privacy-ui-password-123'
 const runtimeErrors = new WeakMap<Page, string[]>()
 
@@ -77,28 +77,21 @@ async function account(page: Page, request: APIRequestContext) {
   await page.getByLabel('邮箱', { exact: true }).fill(address)
   await page.getByLabel('密码', { exact: true }).fill(password)
   await page.getByLabel('确认密码', { exact: true }).fill(password)
+  const registration = page.waitForResponse(r => r.url().endsWith('/auth/register') && r.request().method() === 'POST')
   await page.getByRole('button', { name: '创建账号', exact: true }).click()
-  await page.goto(await mailLink(request, address))
-  await expect(page).toHaveURL('/ai')
-  return address
-}
-
-async function newConversation(page: Page) {
-  const heading = page.getByRole('heading', { name: '新对话', exact: true })
-  if (await heading.isVisible()) return
-  const create = page.getByRole('button', { name: '新建会话', exact: true })
-  if (!(await create.isVisible())) {
-    await page.getByRole('button', { name: '打开导航', exact: true }).click()
+  if ((await (await registration).json()).verification_required) {
+    await page.goto(await mailLink(request, address))
   }
-  await create.click()
-  await expect(heading).toBeVisible()
+  await expect(page).toHaveURL('/calendar')
+  await page.goto('/ai')
+  return address
 }
 
 async function loginAdmin(page: Page, admin: ActiveAdmin, adminPassword: string) {
   await page.goto('/admin/login')
   await page.getByLabel('管理员邮箱', { exact: true }).fill(admin.email)
   await page.getByLabel('密码', { exact: true }).fill(adminPassword)
-  await page.getByLabel('6 位验证码', { exact: true }).fill(totp(admin.secret))
+  await page.getByLabel(/^6 位验证码/).fill(totp(admin.secret))
   await page.getByRole('button', { name: '进入管理后台', exact: true }).click()
   await expect(page.getByRole('heading', { name: '账号安全' })).toBeVisible()
 }
@@ -202,8 +195,7 @@ test('管理员显式读取 AI 正文、提交质检并回查审计', async ({
   request,
 }, info) => {
   const address = await account(page, request)
-  await newConversation(page)
-  const prompt = `治理审计 ${randomUUID()}`
+  const prompt = '治理审计：如何安排今天的学习任务？'
   await page.getByLabel('消息', { exact: true }).fill(prompt)
   await page.getByRole('button', { name: '发送消息', exact: true }).click()
   await expect(page.getByRole('list', { name: '会话消息' })).toContainText(
@@ -211,6 +203,17 @@ test('管理员显式读取 AI 正文、提交质检并回查审计', async ({
   )
   await expect(page.getByText('正在生成')).toHaveCount(0)
 
+  const data = await bootstrap(info)
+  await loginAdmin(page, data.active.governance!, data.password)
+  await verifyLogAndQuality(page, info, address, prompt)
+})
+
+test('管理员查看供应商成本', async ({ page, request }, info) => {
+  const address = await account(page, request)
+  const prompt = `成本核对 ${randomUUID()}`
+  await page.getByLabel('消息', { exact: true }).fill(prompt)
+  await page.getByRole('button', { name: '发送消息', exact: true }).click()
+  await expect(page.getByRole('list', { name: '会话消息' })).toContainText('然后为第一项留出一段完整时间。')
   const data = await bootstrap(info)
   await loginAdmin(page, data.active.governance!, data.password)
   await page.goto('/admin/costs')
@@ -228,8 +231,10 @@ test('管理员显式读取 AI 正文、提交质检并回查审计', async ({
   )
   await expect(page.locator('body')).not.toContainText(prompt)
   await screenshot(page, info, 'provider-costs')
+})
 
-  await page.goto('/admin/logs')
+async function verifyLogAndQuality(page: Page, info: TestInfo, address: string, prompt: string) {
+  await page.getByRole('link', { name: 'AI 日志', exact: true }).click()
   await expect(page).toHaveTitle('AI 日志 · iTime 管理后台')
   await page.getByLabel('用户邮箱', { exact: true }).fill(address)
   await page.getByRole('button', { name: '筛选', exact: true }).click()
@@ -237,17 +242,20 @@ test('管理员显式读取 AI 正文、提交质检并回查审计', async ({
     .getByRole('listitem').filter({ hasText: address })
   await expect(logRow).toBeVisible()
   await expect(page.locator('body')).not.toContainText(prompt)
+  await screenshot(page, info, 'log-list')
   await logRow.getByRole('button', { name: '查看正文', exact: true }).click()
   const logDialog = page.getByRole('dialog', { name: 'AI 技术正文' })
   await expect(logDialog).toBeVisible()
   await expect(logDialog).not.toContainText(prompt)
+  await screenshot(page, info, 'before-access', false)
+  const access = page.waitForResponse(r => r.url().includes('/ai-body-logs/') && r.url().endsWith('/access'))
   await logDialog.getByRole('button', { name: '审计并读取正文', exact: true }).click()
   await expect(logDialog).toContainText(prompt)
   await expect(logDialog).toContainText('先把今天最重要的事情列出来。')
   await screenshot(page, info, 'body-log-detail', false)
   await logDialog.locator('.dialog-actions').getByRole('button', { name: '关闭' }).click()
 
-  await page.goto('/admin/quality')
+  await page.getByRole('link', { name: '质量样本' }).click()
   await expect(page).toHaveTitle('质量样本 · iTime 管理后台')
   await page.getByLabel('用户邮箱', { exact: true }).fill(address)
   await page.getByRole('button', { name: '筛选', exact: true }).click()
@@ -269,13 +277,18 @@ test('管理员显式读取 AI 正文、提交质检并回查审计', async ({
   await qualityDialog.locator('.dialog-actions').getByRole('button', { name: '关闭' }).click()
   await expect(sampleRow).toContainText('需改进')
 
-  await page.goto('/admin/audit')
+  await page.getByRole('link', { name: '审计记录' }).click()
   await expect(page).toHaveTitle('审计记录 · iTime 管理后台')
   await page.getByLabel('操作类型').selectOption('ai_body_log_accessed')
   await page.getByRole('button', { name: '筛选', exact: true }).click()
   const auditList = page.getByRole('list', { name: '管理审计记录' })
   await expect(auditList).toContainText('技术正文已读取')
   await expect(auditList).toContainText('技术排障')
+  const logId = (await access).url().split('/').at(-2)!
+  const event = auditList.getByRole('listitem').filter({ hasText: logId })
+  await event.locator('summary').click()
+  await expect(event.getByText(logId)).toBeVisible()
+  await screenshot(page, info, 'access-audit')
   await page.getByLabel('操作类型').selectOption('ai_quality_sample_reviewed')
   await page.getByRole('button', { name: '筛选', exact: true }).click()
   await expect(auditList).toContainText('质量样本已评审')
@@ -297,7 +310,7 @@ test('管理员显式读取 AI 正文、提交质检并回查审计', async ({
     expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([])
     await screenshot(page, info, 'quality-320-large-dark')
   }
-})
+}
 
 test('管理员可按语音转写筛选音频成本与治理内容', async ({
   page,

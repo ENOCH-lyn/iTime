@@ -1,7 +1,9 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { Bot, ExternalLink, FileKey2, KeyRound, LogOut, MailPlus, Palette, ScrollText, ShieldCheck, Users, Wallet } from 'lucide-vue-next'
+import { ClipboardCheck, FileText, Bot, ExternalLink, FileKey2, KeyRound, LogOut, MailPlus, Palette, ScrollText, ShieldCheck, Users, Wallet } from 'lucide-vue-next'
+import AdminBodyLogs from '../components/AdminBodyLogs.vue'
+import AdminQualitySamples from '../components/AdminQualitySamples.vue'
 import AdminQuotaManagement from '../components/AdminQuotaManagement.vue'
 import AdminAuditEvents from '../components/AdminAuditEvents.vue'
 import AdminAISettings from '../components/AdminAISettings.vue'
@@ -20,6 +22,7 @@ const section = computed(() => String(route.params.section ?? 'security'))
 const titles: Record<string, string> = {
   users: '用户管理', registration: '注册与邀请', security: '账号安全',
   ai: 'AI 配置', quota: 'AI 额度', audit: '审计记录',
+  logs: 'AI 日志', quality: '质量样本',
   password: '修改密码', recovery: '恢复码', appearance: '外观',
 }
 const pending = ref(false)
@@ -67,6 +70,8 @@ const links = [
   { to: '/admin/registration', title: '注册与邀请', icon: MailPlus },
   { to: '/admin/ai', title: 'AI 配置', icon: Bot },
   { to: '/admin/quota', title: 'AI 额度管理', icon: Wallet },
+  { to: '/admin/logs', title: 'AI 日志', icon: FileText },
+  { to: '/admin/quality', title: '质量样本', icon: ClipboardCheck },
   { to: '/admin/audit', title: '审计记录', icon: ScrollText },
   { to: '/admin/security', title: '账号安全', icon: ShieldCheck },
   { to: '/admin/password', title: '修改密码', icon: KeyRound },
@@ -103,6 +108,8 @@ const links = [
         <AdminRegistrationSettings v-else-if="section === 'registration'" />
         <AdminAISettings v-else-if="section === 'ai'" />
         <AdminQuotaManagement v-else-if="section === 'quota'" />
+        <AdminBodyLogs v-else-if="section === 'logs'" />
+        <AdminQualitySamples v-else-if="section === 'quality'" />
         <AdminAuditEvents v-else-if="section === 'audit'" />
         <template v-else-if="section === 'security'">
           <p class="page-description">管理会话与普通用户登录相互独立。</p>

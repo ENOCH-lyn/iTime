@@ -3829,3 +3829,32 @@ function tools 与长期记忆（ADR-014），S3 阶段再承载日历分钟精�
 - 测试：`server/tests/test_learning.py`、`web/e2e/learning.spec.ts`。
 - 设计/计划：[学习设计](../设计/iTime-个性化学习推荐.md)、[学习计划](../计划/iTime-learning实施计划.md)。
 - 未完成或限制：未调用真实付费模型，未改动原 Pxplore，未发布 GitHub。
+
+## M7-GS：后台日志与离线冲突处理
+
+<!-- ai-log:v1 -->
+
+
+- 日期：2026-12-29
+- 提交：`0a85e32 工作区修复版`
+- 环境：Windows、独立 PostgreSQL 17 测试库、Chrome 三种视口、合成账号、模拟 AI 上游。
+- 范围：Web 管理日志、质量样本、冲突处理及无冲突重连。
+
+实际完成：
+
+- 管理员从后台菜单进入日志和质量样本，显式授权读取后按目标编号核对审计。同步管理展示冲突任务、日期和步骤，用户可仅丢弃失效操作。
+
+验证命令与结果：
+
+| 命令 | 实际结果 | 范围 |
+| --- | --- | --- |
+| `npm.cmd run build` | 类型检查通过，Vite 构建 19.58 秒 | Web |
+| `python -m pytest -q tests/test_admin_ai_governance.py tests/test_sync_task_completion.py` | 4 项通过，用时 24.05 秒 | 正文权限、审计、过期隐藏与任务冲突 |
+| `playwright test -g "重复任务完成后|管理员显式读取|recurring occurrence step queues"` | 9 项通过，用时 48.6 秒 | 桌面、手机、平板视口各 3 项，使用已启动的隔离测试服务 |
+
+证据：
+
+- 代码：`web/src/pages/AdminPage.vue`、`web/src/components/SyncSettings.vue`、`web/src/lib/sync.ts`。
+- 测试：`web/e2e/privacy-governance.spec.ts`、`web/e2e/sync.spec.ts`。冲突返回 409，丢弃后队列从 1 项归零，完成状态、步骤、任务和实例版本保持不变。
+- 设计/计划：[后台日志与离线冲突处理](../计划/iTime-后台日志与离线冲突处理实施计划.md)。
+- 未完成或限制：仅针对上述场景复测。截图保存在本机 `output/修复复测证据/`。

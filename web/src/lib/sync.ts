@@ -153,14 +153,21 @@ async function pullChanges() {
     syncStatus.phase = 'offline'
     return
   }
-  syncStatus.phase = 'connecting'
+  if (!taskConflict && syncStatus.phase !== 'synced') syncStatus.phase = 'connecting'
   let cursor = currentCursor()
   let recoveredInvalidCursor = false
   const collected: SyncEvent[] = []
   let resetRequired = false
   const mutationRevisionAtStart = localMutationRevision
   try {
-    const replay = await replayTaskQueue(accountId)
+    // A rejected operation needs a user decision. Keep polling remote changes
+    // without re-submitting the same blocked write on every poll.
+    const blocked = syncStatus.task_conflict
+    const queue = blocked && loadTaskQueue(accountId)
+    const replay = queue && blocked && queue[0]?.operation_id === blocked.operation.operation_id
+      ? { pending: queue, conflict: blocked.operation, conflict_error: blocked.error }
+      : await replayTaskQueue(accountId)
+    if (syncStatus.account_id !== accountId) return
     taskConflict = replay.conflict !== null
     syncStatus.task_conflict = replay.conflict === null
       ? null
@@ -266,10 +273,10 @@ export async function refreshSyncServerStatus() {
   }
 }
 
-export function discardTaskConflict() {
+export function discardTaskConflict(operationId: string) {
   const accountId = syncStatus.account_id
   const conflict = syncStatus.task_conflict
-  if (accountId === null || conflict === null) return
+  if (accountId === null || conflict?.operation.operation_id !== operationId) return
   discardTaskOperation(accountId, conflict.operation.operation_id)
   taskConflict = false
   syncStatus.task_conflict = null
@@ -325,9 +332,9 @@ function handleQueueChanged() {
 export function startSyncCoordinator() {
   if (started) return
   started = true
-  stopIdentityWatch = watch(identity, session => {
-    resetState(session?.user.id ?? null)
-    if (session) requestSync()
+  stopIdentityWatch = watch(() => identity.value?.user.id ?? null, accountId => {
+    resetState(accountId)
+    if (accountId) requestSync()
   }, { immediate: true })
   stopMutationObserver = observeMutations(() => {
     localMutationRevision += 1
