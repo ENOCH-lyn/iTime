@@ -7,10 +7,32 @@ import sys
 from pathlib import Path
 
 import common
+import plan_index
 
 PLAN_ROW_RE = re.compile(r"^\|\s*\[[^\]]+\]\([^)]+\.md\)")
 ID_RE = re.compile(r"^[A-Z]\d+-[A-Z]{1,2}$")
 INVALID_FILENAME = re.compile(r'[\\/:*?"<>|]')
+
+
+def validate_inputs(args):
+    if not args.title.strip() or re.search(r"[\r\n|\[\]]", args.title):
+        raise ValueError("标题必须是非空单行文本，不能包含表格或链接分隔符")
+    datetime.date.fromisoformat(args.date)
+
+
+def filename(value):
+    if not value or value in (".", "..") or INVALID_FILENAME.search(value):
+        raise ValueError("仅允许文件名，不允许绝对路径、目录或非法文件名字符")
+    return value
+
+
+def invoke(action, args):
+    try:
+        validate_inputs(args)
+        return action(args)
+    except (ValueError, OSError) as exc:
+        print("[FAIL] {0}".format(exc))
+        return 1
 
 
 def today():
@@ -38,13 +60,15 @@ def default_slug(title):
 
 
 def create_plan(args):
+    if not re.fullmatch(r"M\d+(?:-[A-Z]+)?", args.stage):
+        raise ValueError("阶段应形如 M9 或 M9-A")
     title = normalize_title(args.title)
     stage = args.stage
-    slug = args.slug.strip() if args.slug else default_slug(title)
-    filename = "iTime-{0}实施计划.md".format(slug)
-    target = common.PLAN_DIR / filename
-    readme = common.PLAN_DIR / "README.md"
-    template = common.TEMPLATE_DIR / "计划.md"
+    slug = filename(args.slug.strip() if args.slug else default_slug(title))
+    file_name = "iTime-{0}实施计划.md".format(slug)
+    target = common.contained_path(common.PLAN_DIR, file_name)
+    readme = common.contained_path(common.PLAN_DIR, "README.md")
+    template = common.contained_path(common.TEMPLATE_DIR, "计划.md")
 
     if target.exists():
         print("[FAIL] 计划已存在：{0}".format(common.rel(target)))
@@ -63,21 +87,16 @@ def create_plan(args):
         .replace("{{DATE}}", args.date)
     )
     index_text = common.read_text(readme)
-    rows = [line for line in index_text.splitlines() if PLAN_ROW_RE.match(line)]
-    row = "| [{0}]({1}) | {2} | 未开始 | 待补充 |".format(title, filename, stage)
-    if rows:
-        last = rows[-1]
-        index_text = index_text.replace(last, last + "\n" + row, 1)
-    else:
-        index_text = index_text.rstrip("\n") + "\n" + row + "\n"
+    plan_index.replace_table(index_text, plan_index.rows())  # 写入前验证索引标记。
 
     if args.dry_run:
         print("[DRY-RUN] 创建 {0}".format(common.rel(target)))
         print("[DRY-RUN] 登记索引 {0}".format(common.rel(readme)))
         return 0
 
-    with target.open("w", encoding="utf-8", newline="\n") as stream:
+    with target.open("x", encoding="utf-8", newline="\n") as stream:
         stream.write(content)
+    index_text = plan_index.replace_table(index_text, plan_index.rows())
     with readme.open("w", encoding="utf-8", newline="\n") as stream:
         stream.write(index_text)
     print("已创建 {0}".format(common.rel(target)))
@@ -90,9 +109,11 @@ def append_log(args):
     if not ID_RE.match(args.id):
         print("[FAIL] 日志编号应形如 M9-A 或 M7-AB")
         return 1
-    log_name = args.log
-    log_path = common.LOG_DIR / log_name
-    template = common.TEMPLATE_DIR / "日志条目.md"
+    log_name = filename(args.log)
+    if not log_name.endswith(".md") or log_name in ("README.md", "iTime-产品验收清单.md"):
+        raise ValueError("日志必须是验收目录中的 Markdown 日志文件")
+    log_path = common.contained_path(common.LOG_DIR, log_name)
+    template = common.contained_path(common.TEMPLATE_DIR, "日志条目.md")
     if not log_path.exists():
         print("[FAIL] 日志文件不存在：{0}".format(common.rel(log_path)))
         return 1
@@ -102,13 +123,21 @@ def append_log(args):
 
     heading = "## {0}：{1}".format(args.id, args.title.strip())
     current = common.read_text(log_path)
-    if heading in current:
+    if re.search(r"^## " + re.escape(args.id) + r"(?=[：:\s])", current, re.M):
         print("[FAIL] 日志条目已存在：{0}".format(heading))
         return 1
 
     body = ""
     if args.body_file:
-        body = common.read_text(Path(args.body_file)).strip()
+        source = Path(args.body_file)
+        if source.is_absolute():
+            raise ValueError("正文文件应使用仓库内相对路径")
+        source = common.contained_path(common.ROOT, source)
+        parts = source.relative_to(common.ROOT.resolve()).parts
+        if (source.suffix.lower() not in (".md", ".txt")
+                or any(part.startswith(".") and part != ".tmp" for part in parts)):
+            raise ValueError("正文只允许仓库内非秘密目录的 .md/.txt 文件（可使用 .tmp/）")
+        body = common.read_text(source).strip()
     elif args.body:
         body = args.body.strip()
 
@@ -137,7 +166,7 @@ def append_log(args):
         stream.write("\n" + content)
     print("已追加 {0}".format(heading))
     print("锚点：#{0}".format(anchor))
-    print("请把计划中的证据链接指向该锚点，并运行 `python scripts/ai/cli.py docs`。")
+    print("已生成草稿；填写真实验证与证据后移除 ai-log:draft 标记，再运行 `python scripts/ai/cli.py docs`。")
     return 0
 
 
@@ -148,7 +177,7 @@ def main_new_plan(argv=None):
     parser.add_argument("--slug", help="文件名中的主题，默认从标题生成")
     parser.add_argument("--date", default=today(), help="更新日期，默认今天")
     parser.add_argument("--dry-run", action="store_true")
-    return create_plan(parser.parse_args(argv if argv is not None else sys.argv[1:]))
+    return invoke(create_plan, parser.parse_args(argv if argv is not None else sys.argv[1:]))
 
 
 def main_log_entry(argv=None):
@@ -160,4 +189,4 @@ def main_log_entry(argv=None):
     parser.add_argument("--log", default="iTime-Web实施与验证.md", help="日志文件名")
     parser.add_argument("--date", default=today(), help="日期，默认今天")
     parser.add_argument("--dry-run", action="store_true")
-    return append_log(parser.parse_args(argv if argv is not None else sys.argv[1:]))
+    return invoke(append_log, parser.parse_args(argv if argv is not None else sys.argv[1:]))

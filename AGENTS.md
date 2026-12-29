@@ -10,7 +10,7 @@
 
 ## 2. 当前阶段与事实来源
 
-Web 首版功能闭环（M1—M8-A）已完成。原生 Android 客户端（源码在 `android/`）首轮 v0.1 已通过模拟器主流程验收。后续新增 AI 页图片与文档附件、日历页课表截图导入、学期管理（列表、编辑、删除、查重与节次表）、课程关联学期及按节次排课。构建版本以 [Android 应用配置](android/app/build.gradle.kts) 为准。
+Web 首版功能闭环（M1—M8-A）已完成。原生 Android 客户端（源码在 `android/`）首轮 v0.1 已通过模拟器主流程验收。后续新增 AI 页图片与文档附件、日历页课表截图导入、学期管理（列表、编辑、删除、查重与节次表）、课程关联学期及按节次排课。既有模拟器验收对应当时版本，本次合并未重跑业务测试。构建版本以 [Android 应用配置](android/app/build.gradle.kts) 为准。
 
 2026-11-12 维护者确认收敛范围：iOS 客户端、业务提醒、M8-B 备份恢复、M8-C 生产发布、正式模型质量评测与实体设备验收移出本项目；不得把它们重新写成验收缺项。
 
@@ -66,7 +66,7 @@ Web 首版功能闭环（M1—M8-A）已完成。原生 Android 客户端（源�
 | 命令 | 用途 |
 | --- | --- |
 | `python scripts/ai/cli.py docs` | 提交前文档门禁：文件卫生、计划/日志结构、链接与锚点 |
-| `python scripts/ai/cli.py verify server` | Ruff、pytest、Python 构建 |
+| `python scripts/ai/cli.py verify server` | Ruff、pytest、迁移一致性检查、Python 构建 |
 | `python scripts/ai/cli.py verify web` | `vue-tsc` + Vite 构建；`--e2e` 追加 Playwright |
 | `python scripts/ai/cli.py verify android` | Android JVM 单测 |
 | `python scripts/ai/cli.py verify all` | 文档 + 服务端 + 前端构建 |

@@ -53,18 +53,28 @@ TEXT_SUFFIXES = {
     ".gitignore",
     ".dockerignore",
     ".editorconfig",
+    ".bat",
 }
 
 HEADING_RE = re.compile(r"^(#{1,6})\s+(.*?)\s*#*\s*$", re.M)
 FENCE_RE = re.compile(r"^\s*(```|~~~)", re.M)
 LINK_RE = re.compile(
-    r"!?\[[^\]]*\]\(\s*<?([^)\s>]+)>?(?:\s+[\"'][^\"']*[\"'])?\s*\)"
+    r"!?\[[^\]]*\]\(\s*(?:<([^>\n]+)>|([^)\s>]+))(?:\s+[\"'][^\"']*[\"'])?\s*\)"
 )
 SCHEME_RE = re.compile(r"^[a-zA-Z][a-zA-Z0-9+.-]*:")
 
 
 def read_text(path):
     return Path(path).read_text(encoding="utf-8")
+
+
+def contained_path(base, value):
+    """解析相对路径，拒绝越界及指向仓库外的符号链接。"""
+    base = Path(base).resolve()
+    target = (base / value).resolve()
+    target.relative_to(base)
+    target.relative_to(ROOT.resolve())
+    return target
 
 
 def rel(path):
@@ -110,8 +120,12 @@ def slugify(heading):
 
 
 def headings(text):
-    for match in HEADING_RE.finditer(mask_code(text)):
-        yield match.group(1), match.group(2).strip()
+    visible = mask_code(text)
+    originals = text.splitlines()
+    for match in HEADING_RE.finditer(visible):
+        line = visible.count("\n", 0, match.start())
+        original = HEADING_RE.match(originals[line])
+        yield original.group(1), original.group(2).strip()
 
 
 def anchors(text):
@@ -123,6 +137,10 @@ def anchors(text):
         count = counts.get(base, 0)
         counts[base] = count + 1
         anchor = base if count == 0 else "{0}-{1}".format(base, count)
+        while anchor in result:
+            count += 1
+            anchor = "{0}-{1}".format(base, count)
+        counts[base] = count + 1
         result[anchor] = heading
     return result
 
@@ -132,7 +150,7 @@ def iter_links(text):
     visible = mask_code(text)
     for match in LINK_RE.finditer(visible):
         line = visible.count("\n", 0, match.start()) + 1
-        target = match.group(1).strip()
+        target = (match.group(1) or match.group(2)).strip()
         yield line, target, match.group(0).startswith("!")
 
 
@@ -192,12 +210,15 @@ def find_git():
     return None
 
 
-def git_tracked_files():
+def git_tracked_files(include_untracked=False):
     git = find_git()
     if not git:
         return None
+    command = [git, "ls-files", "-z"]
+    if include_untracked:
+        command += ["--cached", "--others", "--exclude-standard"]
     result = subprocess.run(
-        [git, "ls-files", "-z"],
+        command,
         cwd=str(ROOT),
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,
@@ -206,7 +227,7 @@ def git_tracked_files():
     if result.returncode != 0:
         return None
     items = result.stdout.decode("utf-8", "replace").split("\0")
-    return [item for item in items if item]
+    return sorted(set(item for item in items if item))
 
 
 def report(errors, warnings, label):

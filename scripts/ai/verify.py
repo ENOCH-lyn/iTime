@@ -32,7 +32,9 @@ def gradlew():
 
 
 def command_available(command):
-    if command[0].startswith("gradlew"):
+    if Path(command[0]).is_absolute():
+        return Path(command[0]).is_file()
+    if Path(command[0]).name in ("gradlew", "gradlew.bat"):
         return gradlew() is not None
     return executable(command[0]) is not None
 
@@ -52,6 +54,7 @@ def build_steps(target, e2e=False):
             [
                 ("服务端 Ruff", ["uv", "run", "ruff", "check", "."], "server"),
                 ("服务端 pytest", ["uv", "run", "pytest", "-q"], "server"),
+                ("迁移一致性", ["uv", "run", "alembic", "check"], "server"),
                 ("服务端构建", ["uv", "build", "--no-sources"], "server"),
             ]
         )
@@ -90,7 +93,15 @@ def run_command(label, command, cwd_name, dry_run=False):
         return 127
     print("\n==> {0}\n    ({1}) {2}".format(label, cwd_name, printable))
     started = time.time()
-    result = subprocess.run(command, cwd=str(cwd))
+    command = list(command)
+    command[0] = executable(command[0]) or command[0]
+    if os.name != "nt" and Path(command[0]).name == "gradlew":
+        command = ["sh"] + command
+    try:
+        result = subprocess.run(command, cwd=str(cwd))
+    except OSError as exc:
+        print("[FAIL] {0} 无法启动：{1}".format(label, exc))
+        return 127
     elapsed = time.time() - started
     if result.returncode == 0:
         print("[PASS] {0}（{1:.1f}s）".format(label, elapsed))
@@ -118,7 +129,7 @@ def check_prerequisites(steps, dry_run):
             )
         )
     if not (common.ROOT / ".env.local").exists() and any(
-        step[1] == "server" for step in steps if len(step) == 3
+        step[2] == "server" for step in steps if len(step) == 3
     ):
         print("提示：缺少 `.env.local`；服务端测试前先运行 `python scripts/bootstrap.py`。")
 
@@ -142,8 +153,14 @@ def main(argv=None):
     args = parser.parse_args(argv if argv is not None else sys.argv[1:])
 
     if args.target == "files":
+        if args.dry_run:
+            print("[DRY-RUN] 文件检查；仅预览，未执行验证。")
+            return 0
         return check_files.main([])
     if args.target == "links":
+        if args.dry_run:
+            print("[DRY-RUN] 链接检查；仅预览，未执行验证。")
+            return 0
         return check_links.main([])
 
     steps = build_steps(args.target, args.e2e)
@@ -172,7 +189,7 @@ def main(argv=None):
     if failures:
         print("失败：{0}".format("、".join(failures)))
         return 1
-    print("全部通过。")
+    print("仅预览，未执行验证。" if args.dry_run else "全部通过。")
     return 0
 
 

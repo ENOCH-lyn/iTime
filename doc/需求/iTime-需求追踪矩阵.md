@@ -12,9 +12,9 @@
 | REQ-APP-01 | Android 首轮已交付（iOS 已移出范围） | 平台矩阵；§1；android/ | APP-01、APP-02 | Android v0.1 |
 | REQ-APP-02 | 离线与补传 | Room、outbox | APP-02 | Android |
 | REQ-APP-03 | 在线对话与审批 | AI 页 | APP-03 | Android |
-| REQ-APP-04 | 课表截图导入 | `CalendarImportSheet.kt` | APP-04 | Android |
-| REQ-APP-05 | AI 附件 | `AiScreen.kt` | APP-05 | Android |
-| REQ-APP-06 | 学期与节次 | `TermManagement.kt` | APP-06 | Android |
+| REQ-APP-04 | 课表截图识别（2026-11-16） | `CalendarImportRepository.kt`、`CalendarImportSheet.kt` | APP-04 | Android |
+| REQ-APP-05 | AI 图片及文档附件（2026-11-17） | `AiScreen.kt`、`AiImageFiles.kt` | APP-05 | Android |
+| REQ-APP-06 | 学期列表、编辑、删除、查重与节次管理（2026-11-17） | `TermManagement.kt`、`Terms.kt`、`TermPeriods.kt`、`SeriesEditorSheet.kt` | APP-06 | Android |
 | REQ-LEARN-01 | 资料与来源 | [学习设计](../设计/iTime-个性化学习推荐.md) | LEARN-01 | M9 |
 | REQ-LEARN-02 | 推荐与计时 | [学习设计](../设计/iTime-个性化学习推荐.md) | LEARN-02 | M9 |
 | REQ-LEARN-03 | 课表与日志 | [学习设计](../设计/iTime-个性化学习推荐.md) | LEARN-03 | M9 |
@@ -82,7 +82,7 @@ Web 主导航为个性化学习推荐、日历、任务、AI。旧地址 `/plans
 | REQ-TASK-01/02 | `server/src/itime/tasks/`、迁移 `0005_tasks`、`0009_task_schedules`、`0016_task_lifecycle`、`0035_voice_transcriptions` 与 `0036_transcription_quota_usage`、任务工作区、日期编辑器、共享语音控件及统一日历；任务核心、截止/重复/可拆参数、实例完成/跳过/调期/关联补做、未来拆分、手动归档、30 天任务回收站和任务名称语音校对均有可达 Web 入口，并通过真实 HTTP/PostgreSQL、AI worker、Chromium 和真实 Edge 154 三视口测试 | 多任务/属性语音解析不属于本模块；真机未验证 |
 | REQ-DATA-01 | 迁移 `0016_task_lifecycle`、`0025_execution_difficulties`、`0026_review_memory` 与 `0034_calendar_lifecycle`，四类独立清理 worker 及对应 Web 工作区已实现任务、困难、长期记忆、日历系列和 ICS 订阅源的删除、30 天恢复、到期清理和可达回收入口；任务与日历对象保留最小墓碑，记忆删除后立即退出 AI 检索，日历删除不改写既有计划/执行/复盘事实；专项覆盖双 worker、旧操作与迟到刷新阻断、导出/同步、并发 UI 冲突及 320px 大字号；M8-A 在普通负载下清理任务/日历/困难/记忆各 100 条及同步事件 1,000 条共用 0.472 s | 学期删除会连带删除关联课程，当前界面提示无法恢复。学习项目可删除，解除课表关联只移除关联。上述操作与单项日历系列的 30 天回收机制分开验收。恢复规则待确认 |
 | REQ-DATA-02 | 迁移 `0029_account_deletions`、`server/src/itime/account_deletion/`、`POST /api/v1/account-deletion`、`POST /cancel`、独立清理 worker、`/account/data` 危险区和登录恢复页已实现 7 天撤销、会话冻结、在途任务停止、到期单事务清理及最小回执；专项覆盖密码/邮箱/CSRF、并发、晚到结果、双 worker、回滚、全部 owner 表、跨标签本地清理、三视口和同邮箱新 UUID | 法务保留及其余对象单项回收仍待后续模块验证 |
-| REQ-CAL-01 / REQ-CAL-03 / REQ-TIME-01 | `server/src/itime/calendar/`、`server/src/itime/planning/`、`server/src/itime/statistics/`、迁移 `0006`—`0015`、`0022`—`0024`、`0031_plan_source_conflicts`、`0032_subscription_exceptions` 与 `0034_calendar_lifecycle`、日历及统计页面；时区、学期节次、课程/固定安排、六类重复、周/月视图、DST、冲突、例外、全部导入、日历系列 30 天回收恢复、订阅 occurrence 单次取消/移动/内容覆盖/重置、当前计划块投影、来源更新后的已确认计划复核/实际重叠/保留或重排处理，以及额度和统计的 04:00 活动日已通过真实 HTTP/PostgreSQL、worker、Chromium 和真实 Edge 154 三视口测试；删除日历对象不改写既有计划/执行/复盘，刷新失败或仅非调度字段变化不制造计划冲突 | 学期不提供独立删除；真机未验证 |
+| REQ-CAL-01 / REQ-CAL-03 / REQ-TIME-01 | `server/src/itime/calendar/`、`server/src/itime/planning/`、`server/src/itime/statistics/`、迁移 `0006`—`0015`、`0022`—`0024`、`0031_plan_source_conflicts`、`0032_subscription_exceptions` 与 `0034_calendar_lifecycle`、日历及统计页面；时区、学期节次、课程/固定安排、六类重复、周/月视图、DST、冲突、例外、全部导入、日历系列 30 天回收恢复、订阅 occurrence 单次取消/移动/内容覆盖/重置、当前计划块投影、来源更新后的已确认计划复核/实际重叠/保留或重排处理，以及额度和统计的 04:00 活动日已通过真实 HTTP/PostgreSQL、worker、Chromium 和真实 Edge 154 三视口测试；删除日历对象不改写既有计划/执行/复盘，刷新失败或仅非调度字段变化不制造计划冲突 | Web 学期删除未开放；Android 学期删除已实现，见 REQ-APP-06；实体设备验收已移出范围 |
 | REQ-CAL-02 | `server/src/itime/calendar/import_*.py`、`screenshot_*.py`、`subscription_*.py`、`lifecycle_service.py`、`server/src/itime/ai/`、迁移 `0011`—`0015` 与 `0034_calendar_lifecycle`、`web/src/components/CalendarImport*.vue`、`CalendarScreenshotImport.vue`、`CalendarSubscriptionManager.vue` 与 `CalendarTrashDialog.vue`；已实现 XLSX/ICS 文件、截图和 ICS URL 订阅的创建、刷新、失败保旧、暂停、30 天删除恢复、字段覆盖、差异与统一日历投影 Web 流程 | AI 会话入口、公开网页和文字课表尚未实现；真实第三方私密订阅源兼容性仍需部署前联调 |
 | REQ-MEDIA-01 | `TemporaryMedia` 已同时约束截图和规范 PCM WAV；截图确认/跳过与转写应用/丢弃后立即清理，失败/取消清理无恢复价值媒体，未解决媒体固定 24 小时到期；账号注销优先清理。真实测试覆盖格式边界、清理竞争、迟到结果、导出排除原媒体及浏览器不持久化音频 | 正式对象存储迁移与供应商侧保留规则待部署确定 |
 | REQ-CHAT-01 / REQ-AI-01 | 迁移 `0017_ai_conversations`、`0022`—`0024`、`0026_review_memory`、`0030_public_task_links`、`0033_ai_fallback_routes`、`0035_voice_transcriptions` 与 `0036_transcription_quota_usage`、`server/src/itime/ai/`、通用 worker/SSE 路由及用户端 AI/语音入口已实现多普通会话、相关历史和公开资料不可变快照、消息持久化、文本流、语音转写、租约续期、重试 reset、取消、离页/断线恢复，以及与普通会话分离的单日复盘会话；五类能力新作业会冻结主配置和最多两个备用配置的尝试顺序，可重试故障切换但不重置总截止时间，非重试错误不切换 | 自动意图、工具循环、通用提案和会话附件尚未实现 |
@@ -101,5 +101,7 @@ Web 主导航为个性化学习推荐、日历、任务、AI。旧地址 `/plans
 | NFR-REL-01 | 有界重试、租约、重复投递、维护批次和 60 分钟耐久已有模块及 M8-A 动态证据 | — |
 | REQ-APP-04 至 06 | Android 构建配置为 0.1.11 或 0.1.11-home（versionCode 12），首轮模拟器证据仅对应当时版本。 | 分版本记录截图、附件、学期及离线补传结果 |
 | REQ-APP-01 / 02 / 03 | `android/`：Kotlin 2.0 + Compose M3 客户端；Room + outbox 同步引擎（`data/sync/`）、任务/日历/AI 仓库（离线优先）、今天/日历/任务/AI/设置页面与宽屏自适应；服务端新增 `GET /api/v1/sync/snapshot` 快照与任务实例列表；模拟器主流程验证（登录、建任务、离线建项目后补传、冲突保留本地/云端、重复任务按次完成、AI 提案批准、系统分享建任务、回退前台同步）；2026-11-12 复核 JVM 单测 30、仪器测试 33 通过，`gradle clean :app:assembleDebug` 成功 | 离线冷启动以外的弱网矩阵未验证 |
+
+| Android v0.1.10 历史增量记录（2026-11-17） | 远程已有验收记录，本次未重跑。`android/`：Kotlin 2.0 + Compose M3 客户端；Room + outbox 同步引擎（`data/sync/`）、任务/日历/AI 仓库（离线优先）、今天/日历/任务/AI/设置页面与宽屏自适应；课表截图识别走 `POST /api/v1/calendar/imports/ai` → `GET /api/v1/ai/jobs/{id}` → `GET /api/v1/calendar/imports/{id}` → 确认（`CalendarImportRepository`、`CalendarImportSheet`、`TermManagement`），无学期时先建学期；AI 页附件走 `POST /api/v1/ai/images`（≤600 KiB）+ 消息 `image_media_id`，文档走 `POST /api/v1/ai/documents/extract` 抽文本后拼入消息（`AiScreen`、`AiImageFiles`），附图后由 Agent 出课表确认卡；服务端新增 `GET /api/v1/sync/snapshot` 快照与任务实例列表；2026-11-17 复核 JVM 单测 62、仪器测试 33 项在 API 35 模拟器全通过（模拟器卡死的根因与修复见任务文档 `docs/44`）、`lintDebug` 0/0、`assembleDebug` 成功（APK 0.1.10）；AI 页附图识别 9 门课并在批准后写入 9 条 series；学期管理（`TermManagement`、`domain/Terms`、`domain/TermPeriods`）提供列表/编辑/删除/查重与节次表编辑（默认 10 节，`PUT /terms/{id}/periods`），删除经 `DELETE /terms/{id}` 连带课程，日历标题显示当前学期与第 N 周；课程必挂学期、周次自动取整学期、时间可按节次排（`SeriesEditorSheet`） | 模拟器已修好，但只在本机 API 35 上验证过；离线冷启动以外的弱网矩阵未验证；重复方式仍只有「仅一次 / 每周重复」；Android 文档在任务工作区 `docs/39`、`docs/40`、`docs/41`、`docs/42`、`docs/43`、`docs/44`、`docs/45` |
 
 只记录实际代码和执行证据，不用测试编号表示已通过。

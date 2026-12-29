@@ -48,7 +48,7 @@ def rows():
     lines = list(TABLE_HEADER)
     for stage, name, status, evidence in items:
         lines.append(
-            "| [{0}]({1}) | {2} | {3} | {4} |".format(name, name, stage, status, evidence)
+            "| [{0}]({1}) | {2} | {3} | {4} |".format(name, name.replace(" ", "%20"), stage, status, evidence)
         )
     return "\n".join(lines)
 

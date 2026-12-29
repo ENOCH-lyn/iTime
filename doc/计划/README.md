@@ -27,14 +27,15 @@
 | [iTime-M6本人数据导出实施计划.md](iTime-M6本人数据导出实施计划.md) | M6 | 已完成 | [M6-E：本人完整数据导出](../验收/iTime-Web实施与验证.md#m6-e本人完整数据导出) |
 | [iTime-M6账号注销实施计划.md](iTime-M6账号注销实施计划.md) | M6 | 已完成 | [M6-G：7 天可撤销账号注销](../验收/iTime-Web实施与验证.md#m6-g7-天可撤销账号注销) |
 | [iTime-M6通用同步实施计划.md](iTime-M6通用同步实施计划.md) | M6 | 已完成 | [M6-F：通用同步与有界离线恢复](../验收/iTime-Web实施与验证.md#m6-f通用同步与有界离线恢复) |
-| [iTime-AI Agent对话编排实施计划.md](iTime-AI Agent对话编排实施计划.md) | M7 | 已完成 | [M7-E：AI 课表统一导入与 Agent 闭环](../验收/iTime-Web实施与验证.md#m7-eai-课表统一导入与-agent-闭环) |
+| [iTime-AI Agent对话编排实施计划.md](iTime-AI%20Agent对话编排实施计划.md) | M7 | 已完成 | [M7-E：AI 课表统一导入与 Agent 闭环](../验收/iTime-Web实施与验证.md#m7-eai-课表统一导入与-agent-闭环) |
+| [iTime-AI控制层复核实施计划.md](iTime-AI控制层复核实施计划.md) | M7 | 已完成 | [控制层复核日志](../验收/iTime-Web实施与验证.md#m7-byai控制层复核与上传准备) |
 | [iTime-AI课表统一导入实施计划.md](iTime-AI课表统一导入实施计划.md) | M7 | 已完成 | [M7-E：AI 课表统一导入与 Agent 闭环](../验收/iTime-Web实施与验证.md#m7-eai-课表统一导入与-agent-闭环) |
 | [iTime-ChatFirst界面重构实施计划.md](iTime-ChatFirst界面重构实施计划.md) | M7 | 已完成 | [M7-F：Chat-first 界面重构与视觉门禁](../验收/iTime-Web实施与验证.md#m7-fchat-first-界面重构与视觉门禁) |
 | [iTime-ElementPlus与文案迁移实施计划.md](iTime-ElementPlus与文案迁移实施计划.md) | M7 | 已完成 | [M7-BQ：Material 3 界面重写](../验收/iTime-Web实施与验证.md#m7-bqmaterial-3-界面重写) |
 | [iTime-M7完整Web闭环实施计划.md](iTime-M7完整Web闭环实施计划.md) | M7 | 已完成 | [M7-D：完整 Web 用户闭环与真实 Chrome/Edge 兼容](../验收/iTime-Web实施与验证.md#m7-d完整-web-用户闭环与真实-chromeedge-兼容) |
 | [iTime-M8备份与恢复实施计划.md](iTime-M8备份与恢复实施计划.md) | M8 | 已移出范围 | [范围收敛决定](../需求/iTime-需求规格说明书.md) |
 | [iTime-M8性能与容量基线实施计划.md](iTime-M8性能与容量基线实施计划.md) | M8 | 已完成 | [M8-A：固定资源性能与容量基线](../验收/iTime-Web实施与验证.md#m8-a固定资源性能与容量基线) |
-| [iTime-learning实施计划.md](iTime-learning实施计划.md) | M9 | 已完成 | [验证记录](../验收/iTime-Web实施与验证.md#m9-a个性化学习推荐融合) 、[M6-LJ](../验收/iTime-Web实施与验证.md#m6-lj内置学习模块课表关联学习日志和项目规划) |
+| [iTime-learning实施计划.md](iTime-learning实施计划.md) | M9 | 已完成 | [验证记录](../验收/iTime-Web实施与验证.md#m9-a个性化学习推荐融合) |
 
 <!-- plans:end -->
 
