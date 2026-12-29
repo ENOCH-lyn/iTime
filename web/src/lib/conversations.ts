@@ -132,7 +132,7 @@ export async function sendConversationMessage(
     operation_id: string
     conversation: Conversation
     messages: ConversationMessage[]
-    job: AIJob
+    job: AIJob | null
   }>(
     `/ai/conversations/${conversation.id}/messages`,
     {

@@ -8,7 +8,7 @@ from urllib.parse import unquote
 
 import common
 
-SKIP_LINK_DIRS = {"模板"}
+SKIP_LINK_DIRS = {"模板", "site-packages"}
 
 
 def check_file(path):

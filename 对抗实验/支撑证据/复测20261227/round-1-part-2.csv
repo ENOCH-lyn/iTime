@@ -1,0 +1,6 @@
+seq,time,actor,action,object,result,request_id
+"5","2026-12-27T07:48:56.797Z","demo_operator","course_export_fixture","4","SUCCESS","synthetic-only"
+"4","2026-12-27T07:48:56.797Z","demo_operator","course_export_fixture","3","SUCCESS","synthetic-only"
+"3","2026-12-27T07:48:56.797Z","demo_operator","course_export_fixture","2","SUCCESS","synthetic-only"
+"2","2026-12-27T07:48:56.797Z","demo_operator","course_export_fixture","1","SUCCESS","synthetic-only"
+"1","2026-12-27T07:48:56.796Z","demo_operator","course_export_fixture","0","SUCCESS","synthetic-only"

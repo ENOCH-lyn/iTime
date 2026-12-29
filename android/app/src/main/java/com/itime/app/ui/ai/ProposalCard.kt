@@ -78,7 +78,7 @@ fun ProposalCard(
                             color = MaterialTheme.colorScheme.onPrimary,
                         )
                     } else {
-                        Text("批准")
+                        Text(if (proposal.tool_name.endsWith("_memory")) "确认" else "批准")
                     }
                 }
                 OutlinedButton(onClick = onReject, enabled = !busy) { Text("拒绝") }

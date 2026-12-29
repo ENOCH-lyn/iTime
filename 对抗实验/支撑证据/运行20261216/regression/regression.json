@@ -1,0 +1,2249 @@
+{
+  "environment": {
+    "time_utc": "2026-12-16T03:23:23.669096+00:00",
+    "python": "3.12.16 | packaged by Anaconda, Inc. | (main, Oct 26 2026, 20:13:05) [MSC v.1942 64 bit (AMD64)]",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "baseline": "19e04d350f132cad3b14e4a82fca03fff1400c43",
+    "tree": "c8aa61761681a7a71ca577ace929377fda150d1b",
+    "mode": "fixture",
+    "packages": {
+      "fastapi": "0.143.1",
+      "starlette": "1.8.0",
+      "httpx": "0.28.1",
+      "uvicorn": "0.54.0",
+      "jsonschema": "4.26.0"
+    },
+    "lock_sha256": "23d731321947b8f665ea5fbf3c3cf4021ac188dc03e19a19e8cec927d31c6313"
+  },
+  "tests": 556,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "records": [
+    {
+      "test": "test_alert_actions.ActionApiTests.test_account_target_masked_in_all_default_action_views",
+      "status": "PASS"
+    },
+    {
+      "test": "test_alert_actions.ActionApiTests.test_detail_and_unknown_action",
+      "status": "PASS"
+    },
+    {
+      "test": "test_alert_actions.ActionApiTests.test_evidence_endpoint_lists_requested_actions",
+      "status": "PASS"
+    },
+    {
+      "test": "test_alert_actions.ActionApiTests.test_execution_is_one_shot_and_retry_is_idempotent",
+      "status": "PASS"
+    },
+    {
+      "test": "test_alert_actions.ActionApiTests.test_execution_requires_explicit_simulated_mode",
+      "status": "PASS"
+    },
+    {
+      "test": "test_alert_actions.ActionApiTests.test_flat_parameters_are_kept",
+      "status": "PASS"
+    },
+    {
+      "test": "test_alert_actions.ActionApiTests.test_legacy_cached_action_reply_is_masked_on_replay",
+      "status": "PASS"
+    },
+    {
+      "test": "test_alert_actions.ActionApiTests.test_nested_parameters_are_rejected",
+      "status": "PASS"
+    },
+    {
+      "test": "test_alert_actions.ActionApiTests.test_request_does_not_change_alert_revision",
+      "status": "PASS"
+    },
+    {
+      "test": "test_alert_actions.ActionApiTests.test_request_is_recorded_without_claiming_execution",
+      "status": "PASS"
+    },
+    {
+      "test": "test_alert_actions.ActionApiTests.test_retry_reuses_action_and_records_single_audit",
+      "status": "PASS"
+    },
+    {
+      "test": "test_alert_actions.ActionApiTests.test_revoke_then_second_revoke_conflicts",
+      "status": "PASS"
+    },
+    {
+      "test": "test_alert_actions.ActionApiTests.test_revoked_request_cannot_be_simulated",
+      "status": "PASS"
+    },
+    {
+      "test": "test_alert_actions.ActionApiTests.test_simulated_action_can_be_revoked_without_real_effect",
+      "status": "PASS"
+    },
+    {
+      "test": "test_alert_actions.ActionApiTests.test_simulated_execution_records_local_receipt_only",
+      "status": "PASS"
+    },
+    {
+      "test": "test_alert_actions.ActionApiTests.test_target_outside_alert_evidence_is_rejected",
+      "status": "PASS"
+    },
+    {
+      "test": "test_alert_actions.ActionApiTests.test_unknown_action_type_is_rejected",
+      "status": "PASS"
+    },
+    {
+      "test": "test_alert_actions.ActionApiTests.test_viewer_cannot_execute_action",
+      "status": "PASS"
+    },
+    {
+      "test": "test_alert_actions.ActionApiTests.test_viewer_cannot_request_action",
+      "status": "PASS"
+    },
+    {
+      "test": "test_alert_agent.AlertAgentTests.test_auto_hook_runs_and_caps_three",
+      "status": "PASS"
+    },
+    {
+      "test": "test_alert_agent.AlertAgentTests.test_changed_alert_does_not_overwrite_manual_state",
+      "status": "PASS"
+    },
+    {
+      "test": "test_alert_agent.AlertAgentTests.test_changed_policy_prevents_observation",
+      "status": "PASS"
+    },
+    {
+      "test": "test_alert_agent.AlertAgentTests.test_deterministic_gate_rejects_missing_conflicting_and_outside_window",
+      "status": "PASS"
+    },
+    {
+      "test": "test_alert_agent.AlertAgentTests.test_failed_review_retains_diagnostics_without_observation",
+      "status": "PASS"
+    },
+    {
+      "test": "test_alert_agent.AlertAgentTests.test_failure_forged_reference_or_missing_to_human",
+      "status": "PASS"
+    },
+    {
+      "test": "test_alert_agent.AlertAgentTests.test_fixture_does_not_invent_low",
+      "status": "PASS"
+    },
+    {
+      "test": "test_alert_agent.AlertAgentTests.test_live_adapter_strict_json_and_bounded_packet",
+      "status": "PASS"
+    },
+    {
+      "test": "test_alert_agent.AlertAgentTests.test_observe_idempotent_receipt_and_human_takeover",
+      "status": "PASS"
+    },
+    {
+      "test": "test_alert_agent.AlertAgentTests.test_policy_stale_csrf_unknown_and_scope",
+      "status": "PASS"
+    },
+    {
+      "test": "test_alert_agent.AlertAgentTests.test_protocol_diagnostics_capture_redacted_content_and_empty_envelope",
+      "status": "PASS"
+    },
+    {
+      "test": "test_alert_agent.AlertAgentTests.test_review_audit_failure_does_not_apply_observation",
+      "status": "PASS"
+    },
+    {
+      "test": "test_alert_agent.AlertAgentTests.test_sensitive_or_failed_login_skips_supplier",
+      "status": "PASS"
+    },
+    {
+      "test": "test_alert_agent.AlertAgentTests.test_server_context_and_missing_version_gate",
+      "status": "PASS"
+    },
+    {
+      "test": "test_alert_agent.AlertAgentTests.test_twenty_events_fit_review_budget_without_changing_generation_budget",
+      "status": "PASS"
+    },
+    {
+      "test": "test_alert_bulk.BulkAlertApiTests.test_authorized_cross_scope_batch_rejected_atomically",
+      "status": "PASS"
+    },
+    {
+      "test": "test_alert_bulk.BulkAlertApiTests.test_bulk_action_only_accepts_claim_or_disposition",
+      "status": "PASS"
+    },
+    {
+      "test": "test_alert_bulk.BulkAlertApiTests.test_bulk_cached_success_checks_current_grants",
+      "status": "PASS"
+    },
+    {
+      "test": "test_alert_bulk.BulkAlertApiTests.test_bulk_claim_assigns_every_item_with_one_shared_reason",
+      "status": "PASS"
+    },
+    {
+      "test": "test_alert_bulk.BulkAlertApiTests.test_bulk_claim_releases_every_item_with_empty_assignee",
+      "status": "PASS"
+    },
+    {
+      "test": "test_alert_bulk.BulkAlertApiTests.test_bulk_claim_to_viewer_is_forbidden",
+      "status": "PASS"
+    },
+    {
+      "test": "test_alert_bulk.BulkAlertApiTests.test_bulk_close_still_needs_a_second_reviewer",
+      "status": "PASS"
+    },
+    {
+      "test": "test_alert_bulk.BulkAlertApiTests.test_bulk_confirmation_without_finding_is_rejected",
+      "status": "PASS"
+    },
+    {
+      "test": "test_alert_bulk.BulkAlertApiTests.test_bulk_disposition_confirms_every_item_with_evidence",
+      "status": "PASS"
+    },
+    {
+      "test": "test_alert_bulk.BulkAlertApiTests.test_each_applied_item_keeps_its_own_audit_trail",
+      "status": "PASS"
+    },
+    {
+      "test": "test_alert_bulk.BulkAlertApiTests.test_empty_oversized_and_duplicate_batches_are_rejected",
+      "status": "PASS"
+    },
+    {
+      "test": "test_alert_bulk.BulkAlertApiTests.test_item_outside_the_caller_scope_aborts_the_batch",
+      "status": "PASS"
+    },
+    {
+      "test": "test_alert_bulk.BulkAlertApiTests.test_item_with_unknown_field_is_rejected",
+      "status": "PASS"
+    },
+    {
+      "test": "test_alert_bulk.BulkAlertApiTests.test_one_stale_revision_rolls_back_the_whole_batch",
+      "status": "PASS"
+    },
+    {
+      "test": "test_alert_bulk.BulkAlertApiTests.test_retry_reuses_the_batch_result_without_reapplying",
+      "status": "PASS"
+    },
+    {
+      "test": "test_alert_bulk.BulkAlertApiTests.test_viewer_cannot_bulk_change_alerts",
+      "status": "PASS"
+    },
+    {
+      "test": "test_alert_claim.ClaimApiTests.test_claim_records_responsible_person_and_history",
+      "status": "PASS"
+    },
+    {
+      "test": "test_alert_claim.ClaimApiTests.test_missing_reason_is_rejected",
+      "status": "PASS"
+    },
+    {
+      "test": "test_alert_claim.ClaimApiTests.test_operator_without_scope_grant_cannot_receive_alert",
+      "status": "PASS"
+    },
+    {
+      "test": "test_alert_claim.ClaimApiTests.test_release_clears_assignee",
+      "status": "PASS"
+    },
+    {
+      "test": "test_alert_claim.ClaimApiTests.test_retry_reuses_result_and_records_single_audit",
+      "status": "PASS"
+    },
+    {
+      "test": "test_alert_claim.ClaimApiTests.test_simultaneous_claim_has_one_winner",
+      "status": "PASS"
+    },
+    {
+      "test": "test_alert_claim.ClaimApiTests.test_stale_revision_is_rejected_without_mutation",
+      "status": "PASS"
+    },
+    {
+      "test": "test_alert_claim.ClaimApiTests.test_transfer_to_another_operator_records_both_sides",
+      "status": "PASS"
+    },
+    {
+      "test": "test_alert_claim.ClaimApiTests.test_transfer_to_unknown_account_is_rejected",
+      "status": "PASS"
+    },
+    {
+      "test": "test_alert_claim.ClaimApiTests.test_transfer_to_viewer_is_forbidden",
+      "status": "PASS"
+    },
+    {
+      "test": "test_alert_claim.ClaimApiTests.test_unchanged_assignee_is_rejected",
+      "status": "PASS"
+    },
+    {
+      "test": "test_alert_claim.ClaimApiTests.test_viewer_cannot_claim",
+      "status": "PASS"
+    },
+    {
+      "test": "test_alert_export.AlertExportApiTests.test_csv_export_headers_and_body",
+      "status": "PASS"
+    },
+    {
+      "test": "test_alert_export.AlertExportApiTests.test_failed_export_writes_audit",
+      "status": "PASS"
+    },
+    {
+      "test": "test_alert_export.AlertExportApiTests.test_filter_param_accepted",
+      "status": "PASS"
+    },
+    {
+      "test": "test_alert_export.AlertExportApiTests.test_invalid_status_on_export_rejected",
+      "status": "PASS"
+    },
+    {
+      "test": "test_alert_export.AlertExportApiTests.test_json_export_envelope",
+      "status": "PASS"
+    },
+    {
+      "test": "test_alert_export.AlertExportApiTests.test_successful_export_writes_audit",
+      "status": "PASS"
+    },
+    {
+      "test": "test_alert_export.AlertExportApiTests.test_unsupported_format_rejected",
+      "status": "PASS"
+    },
+    {
+      "test": "test_alert_export.AlertExportPaginationTests.test_csv_truncation_headers",
+      "status": "PASS"
+    },
+    {
+      "test": "test_alert_export.AlertExportPaginationTests.test_invalid_window_rejected",
+      "status": "PASS"
+    },
+    {
+      "test": "test_alert_export.AlertExportPaginationTests.test_json_pagination_metadata",
+      "status": "PASS"
+    },
+    {
+      "test": "test_alert_export.AlertExportPaginationTests.test_json_reports_truncation",
+      "status": "PASS"
+    },
+    {
+      "test": "test_alert_export.AlertExportPaginationTests.test_pagination_is_audited",
+      "status": "PASS"
+    },
+    {
+      "test": "test_alert_export.AlertsToCsvTests.test_header_matches_columns",
+      "status": "PASS"
+    },
+    {
+      "test": "test_alert_export.AlertsToCsvTests.test_masked_account_exported_as_is",
+      "status": "PASS"
+    },
+    {
+      "test": "test_alert_export.AlertsToCsvTests.test_one_row_per_alert",
+      "status": "PASS"
+    },
+    {
+      "test": "test_alert_export.CsvCellTests.test_boolean_is_text",
+      "status": "PASS"
+    },
+    {
+      "test": "test_alert_export.CsvCellTests.test_double_quote_escaped",
+      "status": "PASS"
+    },
+    {
+      "test": "test_alert_export.CsvCellTests.test_formula_prefix_neutralised",
+      "status": "PASS"
+    },
+    {
+      "test": "test_alert_export.CsvCellTests.test_list_joined_with_semicolon",
+      "status": "PASS"
+    },
+    {
+      "test": "test_alert_export.CsvCellTests.test_newline_inside_text_is_preserved",
+      "status": "PASS"
+    },
+    {
+      "test": "test_alert_export.CsvCellTests.test_none_is_empty",
+      "status": "PASS"
+    },
+    {
+      "test": "test_alert_export.CsvCellTests.test_number_stays_numeric",
+      "status": "PASS"
+    },
+    {
+      "test": "test_alert_export.CsvCellTests.test_plain_text_quoted",
+      "status": "PASS"
+    },
+    {
+      "test": "test_alert_filters.AlertFilterApiTests.test_blank_query_keeps_listing_behaviour",
+      "status": "PASS"
+    },
+    {
+      "test": "test_alert_filters.AlertFilterApiTests.test_no_match_returns_empty_list",
+      "status": "PASS"
+    },
+    {
+      "test": "test_alert_filters.AlertFilterApiTests.test_unknown_status_returns_invalid_input",
+      "status": "PASS"
+    },
+    {
+      "test": "test_alert_filters.FilterAlertsTests.test_blank_values_are_ignored",
+      "status": "PASS"
+    },
+    {
+      "test": "test_alert_filters.FilterAlertsTests.test_empty_filters_return_everything",
+      "status": "PASS"
+    },
+    {
+      "test": "test_alert_filters.FilterAlertsTests.test_filters_combine_with_and",
+      "status": "PASS"
+    },
+    {
+      "test": "test_alert_filters.FilterAlertsTests.test_masked_account_value_matches_only_masked",
+      "status": "PASS"
+    },
+    {
+      "test": "test_alert_filters.FilterAlertsTests.test_rule_filter",
+      "status": "PASS"
+    },
+    {
+      "test": "test_alert_filters.FilterAlertsTests.test_run_filter",
+      "status": "PASS"
+    },
+    {
+      "test": "test_alert_filters.FilterAlertsTests.test_status_filter",
+      "status": "PASS"
+    },
+    {
+      "test": "test_alert_filters.FilterAlertsTests.test_unknown_field_rejected",
+      "status": "PASS"
+    },
+    {
+      "test": "test_alert_filters.FilterAlertsTests.test_unsupported_status_rejected",
+      "status": "PASS"
+    },
+    {
+      "test": "test_alert_history.AlertHistoryApiTests.test_account_group_is_masked",
+      "status": "PASS"
+    },
+    {
+      "test": "test_alert_history.AlertHistoryApiTests.test_actions_are_returned_with_request_state",
+      "status": "PASS"
+    },
+    {
+      "test": "test_alert_history.AlertHistoryApiTests.test_admin_without_view_permission_is_rejected",
+      "status": "PASS"
+    },
+    {
+      "test": "test_alert_history.AlertHistoryApiTests.test_disposition_and_claim_are_listed_in_order",
+      "status": "PASS"
+    },
+    {
+      "test": "test_alert_history.AlertHistoryApiTests.test_empty_history_includes_summary_and_note",
+      "status": "PASS"
+    },
+    {
+      "test": "test_alert_history.AlertHistoryApiTests.test_history_read_does_not_mutate_alert",
+      "status": "PASS"
+    },
+    {
+      "test": "test_alert_history.AlertHistoryApiTests.test_unknown_alert_is_not_found",
+      "status": "PASS"
+    },
+    {
+      "test": "test_alert_history.AlertHistoryApiTests.test_unknown_query_key_is_rejected",
+      "status": "PASS"
+    },
+    {
+      "test": "test_alert_history.AlertHistoryApiTests.test_viewer_with_scope_grant_can_read_history",
+      "status": "PASS"
+    },
+    {
+      "test": "test_alert_history_export.AlertHistoryExportTests.test_account_grouped_value_is_masked",
+      "status": "PASS"
+    },
+    {
+      "test": "test_alert_history_export.AlertHistoryExportTests.test_claim_transfer_and_release_keep_their_kinds",
+      "status": "PASS"
+    },
+    {
+      "test": "test_alert_history_export.AlertHistoryExportTests.test_csv_content_type_and_filename_are_set",
+      "status": "PASS"
+    },
+    {
+      "test": "test_alert_history_export.AlertHistoryExportTests.test_csv_neutralises_formula_prefix",
+      "status": "PASS"
+    },
+    {
+      "test": "test_alert_history_export.AlertHistoryExportTests.test_csv_uses_the_declared_columns",
+      "status": "PASS"
+    },
+    {
+      "test": "test_alert_history_export.AlertHistoryExportTests.test_empty_history_exports_header_only",
+      "status": "PASS"
+    },
+    {
+      "test": "test_alert_history_export.AlertHistoryExportTests.test_export_requires_login",
+      "status": "PASS"
+    },
+    {
+      "test": "test_alert_history_export.AlertHistoryExportTests.test_invalid_format_is_rejected",
+      "status": "PASS"
+    },
+    {
+      "test": "test_alert_history_export.AlertHistoryExportTests.test_json_export_lists_entries_in_order",
+      "status": "PASS"
+    },
+    {
+      "test": "test_alert_history_export.AlertHistoryExportTests.test_review_entry_is_exported_with_its_decision",
+      "status": "PASS"
+    },
+    {
+      "test": "test_alert_history_export.AlertHistoryExportTests.test_successful_and_rejected_attempts_are_audited",
+      "status": "PASS"
+    },
+    {
+      "test": "test_alert_history_export.AlertHistoryExportTests.test_unknown_alert_is_404",
+      "status": "PASS"
+    },
+    {
+      "test": "test_alert_history_export.AlertHistoryExportTests.test_unknown_query_is_rejected",
+      "status": "PASS"
+    },
+    {
+      "test": "test_alert_history_export.AlertHistoryExportTests.test_viewer_can_export_within_its_scope",
+      "status": "PASS"
+    },
+    {
+      "test": "test_alert_pending_reviews.PendingSecondReviewTests.test_account_grouped_value_is_masked",
+      "status": "PASS"
+    },
+    {
+      "test": "test_alert_pending_reviews.PendingSecondReviewTests.test_alert_outside_the_grant_is_invisible",
+      "status": "PASS"
+    },
+    {
+      "test": "test_alert_pending_reviews.PendingSecondReviewTests.test_alert_without_any_review_is_not_pending",
+      "status": "PASS"
+    },
+    {
+      "test": "test_alert_pending_reviews.PendingSecondReviewTests.test_anonymous_request_is_rejected",
+      "status": "PASS"
+    },
+    {
+      "test": "test_alert_pending_reviews.PendingSecondReviewTests.test_closed_alert_is_not_pending",
+      "status": "PASS"
+    },
+    {
+      "test": "test_alert_pending_reviews.PendingSecondReviewTests.test_dismissed_alert_with_one_confirmation_is_pending",
+      "status": "PASS"
+    },
+    {
+      "test": "test_alert_pending_reviews.PendingSecondReviewTests.test_note_does_not_promise_automatic_closing",
+      "status": "PASS"
+    },
+    {
+      "test": "test_alert_pending_reviews.PendingSecondReviewTests.test_own_review_is_excluded_because_a_repeat_would_be_rejected",
+      "status": "PASS"
+    },
+    {
+      "test": "test_alert_pending_reviews.PendingSecondReviewTests.test_queue_waits_by_the_oldest_confirmation",
+      "status": "PASS"
+    },
+    {
+      "test": "test_alert_pending_reviews.PendingSecondReviewTests.test_single_confirmation_appears_with_the_confirming_operator",
+      "status": "PASS"
+    },
+    {
+      "test": "test_alert_pending_reviews.PendingSecondReviewTests.test_triaged_alert_is_not_pending",
+      "status": "PASS"
+    },
+    {
+      "test": "test_alert_pending_reviews.PendingSecondReviewTests.test_two_confirmations_leave_the_queue",
+      "status": "PASS"
+    },
+    {
+      "test": "test_alert_pending_reviews.PendingSecondReviewTests.test_unknown_query_key_is_rejected",
+      "status": "PASS"
+    },
+    {
+      "test": "test_alert_pending_reviews.PendingSecondReviewTests.test_viewer_can_read_the_queue_but_not_review",
+      "status": "PASS"
+    },
+    {
+      "test": "test_alert_review_export.AlertReviewExportTests.test_csv_export_uses_declared_columns",
+      "status": "PASS"
+    },
+    {
+      "test": "test_alert_review_export.AlertReviewExportTests.test_csv_neutralises_formula_prefix",
+      "status": "PASS"
+    },
+    {
+      "test": "test_alert_review_export.AlertReviewExportTests.test_empty_history_exports_header_only",
+      "status": "PASS"
+    },
+    {
+      "test": "test_alert_review_export.AlertReviewExportTests.test_export_requires_login",
+      "status": "PASS"
+    },
+    {
+      "test": "test_alert_review_export.AlertReviewExportTests.test_invalid_format_is_rejected",
+      "status": "PASS"
+    },
+    {
+      "test": "test_alert_review_export.AlertReviewExportTests.test_json_export_lists_reviews",
+      "status": "PASS"
+    },
+    {
+      "test": "test_alert_review_export.AlertReviewExportTests.test_rejected_export_is_audited",
+      "status": "PASS"
+    },
+    {
+      "test": "test_alert_review_export.AlertReviewExportTests.test_successful_export_is_audited",
+      "status": "PASS"
+    },
+    {
+      "test": "test_alert_review_export.AlertReviewExportTests.test_unknown_alert_is_404",
+      "status": "PASS"
+    },
+    {
+      "test": "test_alert_review_export.AlertReviewExportTests.test_unknown_query_is_rejected",
+      "status": "PASS"
+    },
+    {
+      "test": "test_alert_reviews.AlertReviewApiTests.test_bulk_closing_after_two_reviews_succeeds",
+      "status": "PASS"
+    },
+    {
+      "test": "test_alert_reviews.AlertReviewApiTests.test_claim_names_matching_state_names_do_not_change_conclusion",
+      "status": "PASS"
+    },
+    {
+      "test": "test_alert_reviews.AlertReviewApiTests.test_invalid_decision_and_empty_reason_are_rejected",
+      "status": "PASS"
+    },
+    {
+      "test": "test_alert_reviews.AlertReviewApiTests.test_legacy_reviews_stay_historical_and_do_not_authorize_close",
+      "status": "PASS"
+    },
+    {
+      "test": "test_alert_reviews.AlertReviewApiTests.test_retry_records_a_single_review",
+      "status": "PASS"
+    },
+    {
+      "test": "test_alert_reviews.AlertReviewApiTests.test_review_is_stored_and_listed_with_the_operator",
+      "status": "PASS"
+    },
+    {
+      "test": "test_alert_reviews.AlertReviewApiTests.test_review_is_visible_in_the_alert_history",
+      "status": "PASS"
+    },
+    {
+      "test": "test_alert_reviews.AlertReviewApiTests.test_review_stale_revision_rejected_without_signature",
+      "status": "PASS"
+    },
+    {
+      "test": "test_alert_reviews.AlertReviewApiTests.test_reviews_do_not_change_status_or_revision",
+      "status": "PASS"
+    },
+    {
+      "test": "test_alert_reviews.AlertReviewApiTests.test_same_operator_cannot_review_twice",
+      "status": "PASS"
+    },
+    {
+      "test": "test_alert_reviews.AlertReviewApiTests.test_two_dismissals_do_not_let_a_single_account_close",
+      "status": "PASS"
+    },
+    {
+      "test": "test_alert_reviews.AlertReviewApiTests.test_two_distinct_operators_enable_closing",
+      "status": "PASS"
+    },
+    {
+      "test": "test_alert_reviews.AlertReviewApiTests.test_unknown_alert_is_not_found",
+      "status": "PASS"
+    },
+    {
+      "test": "test_alert_reviews.AlertReviewApiTests.test_viewer_cannot_submit_but_can_read_reviews",
+      "status": "PASS"
+    },
+    {
+      "test": "test_alert_sla.AlertSlaApiTests.test_assignee_filter_uses_server_side_me_and_unassigned",
+      "status": "PASS"
+    },
+    {
+      "test": "test_alert_sla.AlertSlaApiTests.test_fresh_and_closed_alerts_are_not_overdue",
+      "status": "PASS"
+    },
+    {
+      "test": "test_alert_sla.AlertSlaApiTests.test_reminder_after_the_cooldown_is_accepted",
+      "status": "PASS"
+    },
+    {
+      "test": "test_alert_sla.AlertSlaApiTests.test_reminder_is_local_only_and_appends_history",
+      "status": "PASS"
+    },
+    {
+      "test": "test_alert_sla.AlertSlaApiTests.test_reminder_requires_a_reason",
+      "status": "PASS"
+    },
+    {
+      "test": "test_alert_sla.AlertSlaApiTests.test_reminder_retry_records_a_single_reminder",
+      "status": "PASS"
+    },
+    {
+      "test": "test_alert_sla.AlertSlaApiTests.test_reviewed_alerts_use_the_close_target",
+      "status": "PASS"
+    },
+    {
+      "test": "test_alert_sla.AlertSlaApiTests.test_second_reminder_inside_the_cooldown_is_rejected",
+      "status": "PASS"
+    },
+    {
+      "test": "test_alert_sla.AlertSlaApiTests.test_triage_stage_uses_the_configured_minutes",
+      "status": "PASS"
+    },
+    {
+      "test": "test_alert_sla.AlertSlaApiTests.test_unknown_query_key_is_rejected",
+      "status": "PASS"
+    },
+    {
+      "test": "test_alert_sla.AlertSlaApiTests.test_viewer_can_read_the_read_only_view",
+      "status": "PASS"
+    },
+    {
+      "test": "test_alert_sla_summary.AlertSlaSummaryTests.test_closed_alert_is_excluded",
+      "status": "PASS"
+    },
+    {
+      "test": "test_alert_sla_summary.AlertSlaSummaryTests.test_fresh_alert_is_not_overdue",
+      "status": "PASS"
+    },
+    {
+      "test": "test_alert_sla_summary.AlertSlaSummaryTests.test_limits_come_from_versioned_config",
+      "status": "PASS"
+    },
+    {
+      "test": "test_alert_sla_summary.AlertSlaSummaryTests.test_login_required",
+      "status": "PASS"
+    },
+    {
+      "test": "test_alert_sla_summary.AlertSlaSummaryTests.test_new_alert_counts_in_triage_stage",
+      "status": "PASS"
+    },
+    {
+      "test": "test_alert_sla_summary.AlertSlaSummaryTests.test_old_open_alert_is_overdue",
+      "status": "PASS"
+    },
+    {
+      "test": "test_alert_sla_summary.AlertSlaSummaryTests.test_summary_does_not_write_alerts",
+      "status": "PASS"
+    },
+    {
+      "test": "test_alert_sla_summary.AlertSlaSummaryTests.test_summary_is_scoped_to_granted_datasets",
+      "status": "PASS"
+    },
+    {
+      "test": "test_alert_sla_summary.AlertSlaSummaryTests.test_triaged_alert_counts_in_close_stage_only",
+      "status": "PASS"
+    },
+    {
+      "test": "test_alert_sla_summary.AlertSlaSummaryTests.test_unassigned_alerts_are_grouped_explicitly",
+      "status": "PASS"
+    },
+    {
+      "test": "test_alert_sla_summary.AlertSlaSummaryTests.test_unknown_query_is_rejected",
+      "status": "PASS"
+    },
+    {
+      "test": "test_app.ApplicationTests.test_audit_failure_rolls_back_business_change",
+      "status": "PASS"
+    },
+    {
+      "test": "test_app.ApplicationTests.test_boundary_threshold_window_and_reorder_equivalence",
+      "status": "PASS"
+    },
+    {
+      "test": "test_app.ApplicationTests.test_cancel_before_publication_no_formal_alerts",
+      "status": "PASS"
+    },
+    {
+      "test": "test_app.ApplicationTests.test_changed_budget_invalidates_old_validation",
+      "status": "PASS"
+    },
+    {
+      "test": "test_app.ApplicationTests.test_concurrent_rule_saves_reject_stale_version_without_overwrite",
+      "status": "PASS"
+    },
+    {
+      "test": "test_app.ApplicationTests.test_concurrent_run_retries_and_new_run",
+      "status": "PASS"
+    },
+    {
+      "test": "test_app.ApplicationTests.test_concurrent_same_disposition_request_commits_one_history_and_audit",
+      "status": "PASS"
+    },
+    {
+      "test": "test_app.ApplicationTests.test_csrf_bad_json_and_unknown_fields",
+      "status": "PASS"
+    },
+    {
+      "test": "test_app.ApplicationTests.test_delete_saved_rule",
+      "status": "PASS"
+    },
+    {
+      "test": "test_app.ApplicationTests.test_disposition_audit_failure_rolls_back_then_same_request_can_recover",
+      "status": "PASS"
+    },
+    {
+      "test": "test_app.ApplicationTests.test_disposition_retry_reuses_result_and_records_single_audit",
+      "status": "PASS"
+    },
+    {
+      "test": "test_app.ApplicationTests.test_end_to_end_window_evidence_and_memory_limit",
+      "status": "PASS"
+    },
+    {
+      "test": "test_app.ApplicationTests.test_failed_or_missing_validation_blocks_activation",
+      "status": "PASS"
+    },
+    {
+      "test": "test_app.ApplicationTests.test_fixture_rejects_upper_bound_thresholds",
+      "status": "PASS"
+    },
+    {
+      "test": "test_app.ApplicationTests.test_generation_and_analysis_without_answer_file_reads",
+      "status": "PASS"
+    },
+    {
+      "test": "test_app.ApplicationTests.test_gwt03_count_vs_distinct_count",
+      "status": "PASS"
+    },
+    {
+      "test": "test_app.ApplicationTests.test_gwt07_injection_text_and_authorized_load_not_malice",
+      "status": "PASS"
+    },
+    {
+      "test": "test_app.ApplicationTests.test_gwt08_cancel_after_publication_reports_completed_without_revoking",
+      "status": "PASS"
+    },
+    {
+      "test": "test_app.ApplicationTests.test_human_history_concurrency_reopen_and_frequency_not_malice",
+      "status": "PASS"
+    },
+    {
+      "test": "test_app.ApplicationTests.test_immutable_versions_save_retry_and_old_run_snapshot",
+      "status": "PASS"
+    },
+    {
+      "test": "test_app.ApplicationTests.test_import_idempotency_conflicts_and_failed_report",
+      "status": "PASS"
+    },
+    {
+      "test": "test_app.ApplicationTests.test_live_budget_failure_retains_unknown_cost_without_duplicate_call",
+      "status": "PASS"
+    },
+    {
+      "test": "test_app.ApplicationTests.test_live_clarification_replays_server_history_and_protects_confirmed_rule",
+      "status": "PASS"
+    },
+    {
+      "test": "test_app.ApplicationTests.test_live_model_is_fail_closed_and_context_recorded",
+      "status": "PASS"
+    },
+    {
+      "test": "test_app.ApplicationTests.test_live_model_unavailable_keeps_saved_rules_deterministic",
+      "status": "PASS"
+    },
+    {
+      "test": "test_app.ApplicationTests.test_missing_account_rejected_without_group_substitution",
+      "status": "PASS"
+    },
+    {
+      "test": "test_app.ApplicationTests.test_model_output_structure_intent_and_default_checks",
+      "status": "PASS"
+    },
+    {
+      "test": "test_app.ApplicationTests.test_multi_rule_keeps_separate_evidence_across_overlapping_windows",
+      "status": "PASS"
+    },
+    {
+      "test": "test_app.ApplicationTests.test_opt_in_failed_protocol_diagnostic_is_internal_and_redacted",
+      "status": "PASS"
+    },
+    {
+      "test": "test_app.ApplicationTests.test_revoked_resource_grant_also_blocks_cached_replay",
+      "status": "PASS"
+    },
+    {
+      "test": "test_app.ApplicationTests.test_roles_resource_scope_and_sensitive_fields",
+      "status": "PASS"
+    },
+    {
+      "test": "test_app.ApplicationTests.test_second_operator_cannot_reach_other_scope_by_resource_id",
+      "status": "PASS"
+    },
+    {
+      "test": "test_app.ApplicationTests.test_system_audit_visibility_follows_current_resource_grants",
+      "status": "PASS"
+    },
+    {
+      "test": "test_app.ApplicationTests.test_template_pipeline_clarifies_then_saves_traceable_normalized_draft",
+      "status": "PASS"
+    },
+    {
+      "test": "test_app.ApplicationTests.test_three_generation_states_and_context_preserved",
+      "status": "PASS"
+    },
+    {
+      "test": "test_app.ApplicationTests.test_unanswered_defaults_never_enable",
+      "status": "PASS"
+    },
+    {
+      "test": "test_app.ApplicationTests.test_ungranted_resource_ids_reject_all_write_paths",
+      "status": "PASS"
+    },
+    {
+      "test": "test_app.ApplicationTests.test_worker_bootstrap_without_answer_file_reads",
+      "status": "PASS"
+    },
+    {
+      "test": "test_app.ApplicationTests.test_worker_error_after_intermediate_results_publishes_nothing",
+      "status": "PASS"
+    },
+    {
+      "test": "test_audit_export.AuditCsvTests.test_formula_injection_neutralised",
+      "status": "PASS"
+    },
+    {
+      "test": "test_audit_export.AuditCsvTests.test_header_only_when_empty",
+      "status": "PASS"
+    },
+    {
+      "test": "test_audit_export.AuditCsvTests.test_numeric_kept_numeric",
+      "status": "PASS"
+    },
+    {
+      "test": "test_audit_export.AuditCsvTests.test_quotes_escaped",
+      "status": "PASS"
+    },
+    {
+      "test": "test_audit_export.AuditExportApiTests.test_csv_export_headers",
+      "status": "PASS"
+    },
+    {
+      "test": "test_audit_export.AuditExportApiTests.test_csv_pagination_headers",
+      "status": "PASS"
+    },
+    {
+      "test": "test_audit_export.AuditExportApiTests.test_export_excludes_its_own_record",
+      "status": "PASS"
+    },
+    {
+      "test": "test_audit_export.AuditExportApiTests.test_export_is_itself_audited",
+      "status": "PASS"
+    },
+    {
+      "test": "test_audit_export.AuditExportApiTests.test_filters_applied",
+      "status": "PASS"
+    },
+    {
+      "test": "test_audit_export.AuditExportApiTests.test_invalid_format_rejected",
+      "status": "PASS"
+    },
+    {
+      "test": "test_audit_export.AuditExportApiTests.test_invalid_window_rejected",
+      "status": "PASS"
+    },
+    {
+      "test": "test_audit_export.AuditExportApiTests.test_json_export_structure",
+      "status": "PASS"
+    },
+    {
+      "test": "test_audit_export.AuditExportApiTests.test_pagination_reports_total_and_slice",
+      "status": "PASS"
+    },
+    {
+      "test": "test_audit_export.AuditExportApiTests.test_unauthenticated_rejected",
+      "status": "PASS"
+    },
+    {
+      "test": "test_audit_export.AuditExportApiTests.test_unknown_query_key_rejected",
+      "status": "PASS"
+    },
+    {
+      "test": "test_audit_export.AuditExportApiTests.test_viewer_without_audit_permission",
+      "status": "PASS"
+    },
+    {
+      "test": "test_audit_filter.AuditFilterApiTests.test_action_filter",
+      "status": "PASS"
+    },
+    {
+      "test": "test_audit_filter.AuditFilterApiTests.test_actor_filter",
+      "status": "PASS"
+    },
+    {
+      "test": "test_audit_filter.AuditFilterApiTests.test_combined_filters_narrow",
+      "status": "PASS"
+    },
+    {
+      "test": "test_audit_filter.AuditFilterApiTests.test_no_match_returns_empty",
+      "status": "PASS"
+    },
+    {
+      "test": "test_audit_filter.AuditFilterApiTests.test_object_filter",
+      "status": "PASS"
+    },
+    {
+      "test": "test_audit_filter.AuditFilterApiTests.test_result_filter",
+      "status": "PASS"
+    },
+    {
+      "test": "test_audit_filter.AuditFilterApiTests.test_system_events_not_leaked_without_scope",
+      "status": "PASS"
+    },
+    {
+      "test": "test_audit_filter.AuditFilterApiTests.test_unknown_http_fields_rejected_instead_of_widening",
+      "status": "PASS"
+    },
+    {
+      "test": "test_audit_filter.AuditFilterApiTests.test_unknown_http_fields_still_require_authentication",
+      "status": "PASS"
+    },
+    {
+      "test": "test_audit_filter.AuditFilterApiTests.test_viewer_without_audit_permission_rejected",
+      "status": "PASS"
+    },
+    {
+      "test": "test_audit_filter.AuditFilterValidationTests.test_blank_values_dropped",
+      "status": "PASS"
+    },
+    {
+      "test": "test_audit_filter.AuditFilterValidationTests.test_empty_filters_allowed",
+      "status": "PASS"
+    },
+    {
+      "test": "test_audit_filter.AuditFilterValidationTests.test_long_values_truncated",
+      "status": "PASS"
+    },
+    {
+      "test": "test_audit_filter.AuditFilterValidationTests.test_unknown_key_rejected",
+      "status": "PASS"
+    },
+    {
+      "test": "test_conversation_rollback.ConversationRollbackTests.test_audit_storage_failure_rolls_back_and_retry_recovers",
+      "status": "PASS"
+    },
+    {
+      "test": "test_conversation_rollback.ConversationRollbackTests.test_edit_base_is_preserved_and_stale_base_refused",
+      "status": "PASS"
+    },
+    {
+      "test": "test_conversation_rollback.ConversationRollbackTests.test_first_round_returns_empty_context_and_original_text",
+      "status": "PASS"
+    },
+    {
+      "test": "test_conversation_rollback.ConversationRollbackTests.test_http_csrf_missing_unknown_and_nonexistent",
+      "status": "PASS"
+    },
+    {
+      "test": "test_conversation_rollback.ConversationRollbackTests.test_idempotency_replays_and_payload_conflict",
+      "status": "PASS"
+    },
+    {
+      "test": "test_conversation_rollback.ConversationRollbackTests.test_other_owner_and_scope_revocation",
+      "status": "PASS"
+    },
+    {
+      "test": "test_conversation_rollback.ConversationRollbackTests.test_restore_parent_and_branch_without_model_or_history_mutation",
+      "status": "PASS"
+    },
+    {
+      "test": "test_conversation_rollback.ConversationRollbackTests.test_saved_rule_is_not_reverted",
+      "status": "PASS"
+    },
+    {
+      "test": "test_d19_d20_matrix.MatrixComparisonTests.test_filter_order_and_singleton_eq_are_equivalent",
+      "status": "PASS"
+    },
+    {
+      "test": "test_d19_d20_matrix.MatrixComparisonTests.test_missing_group_error_compares_exactly",
+      "status": "PASS"
+    },
+    {
+      "test": "test_d19_d20_matrix.MatrixComparisonTests.test_same_count_different_rule_never_passes",
+      "status": "PASS"
+    },
+    {
+      "test": "test_d19_d20_matrix.MatrixComparisonTests.test_wrong_event_ids_are_not_equal_evidence",
+      "status": "PASS"
+    },
+    {
+      "test": "test_dataset_detail.DatasetDetailTests.test_detail_does_not_leak_raw_text_or_events",
+      "status": "PASS"
+    },
+    {
+      "test": "test_dataset_detail.DatasetDetailTests.test_detail_exposes_diagnostics",
+      "status": "PASS"
+    },
+    {
+      "test": "test_dataset_detail.DatasetDetailTests.test_detail_returns_whitelisted_fields",
+      "status": "PASS"
+    },
+    {
+      "test": "test_dataset_detail.DatasetDetailTests.test_unauthenticated_rejected",
+      "status": "PASS"
+    },
+    {
+      "test": "test_dataset_detail.DatasetDetailTests.test_unknown_dataset_not_found",
+      "status": "PASS"
+    },
+    {
+      "test": "test_dataset_detail.DatasetDetailTests.test_viewer_without_scope_forbidden",
+      "status": "PASS"
+    },
+    {
+      "test": "test_dataset_diagnostics_export.DiagnosticsExportTests.test_csv_lists_every_rejected_line",
+      "status": "PASS"
+    },
+    {
+      "test": "test_dataset_diagnostics_export.DiagnosticsExportTests.test_export_contains_no_raw_line_or_event_fields",
+      "status": "PASS"
+    },
+    {
+      "test": "test_dataset_diagnostics_export.DiagnosticsExportTests.test_filename_identifies_dataset",
+      "status": "PASS"
+    },
+    {
+      "test": "test_dataset_diagnostics_export.DiagnosticsExportTests.test_invalid_format_rejected_and_audited",
+      "status": "PASS"
+    },
+    {
+      "test": "test_dataset_diagnostics_export.DiagnosticsExportTests.test_json_has_schema_stats_and_count",
+      "status": "PASS"
+    },
+    {
+      "test": "test_dataset_diagnostics_export.DiagnosticsExportTests.test_missing_dataset_not_found",
+      "status": "PASS"
+    },
+    {
+      "test": "test_dataset_diagnostics_export.DiagnosticsExportTests.test_success_is_audited_with_count",
+      "status": "PASS"
+    },
+    {
+      "test": "test_dataset_diagnostics_export.DiagnosticsExportTests.test_unknown_query_field_rejected",
+      "status": "PASS"
+    },
+    {
+      "test": "test_dataset_diagnostics_export.DiagnosticsExportTests.test_viewer_without_scope_forbidden",
+      "status": "PASS"
+    },
+    {
+      "test": "test_dataset_source.DatasetSourceTests.test_archive_keeps_evidence_and_blocks_new_work_for_only_one_dataset",
+      "status": "PASS"
+    },
+    {
+      "test": "test_dataset_source.DatasetSourceTests.test_cancel_archive_keeps_identity_and_existing_rule_can_run",
+      "status": "PASS"
+    },
+    {
+      "test": "test_dataset_source.DatasetSourceTests.test_filename_does_not_change_content_or_raw_hashes",
+      "status": "PASS"
+    },
+    {
+      "test": "test_dataset_source.DatasetSourceTests.test_html_like_name_is_plain_metadata",
+      "status": "PASS"
+    },
+    {
+      "test": "test_dataset_source.DatasetSourceTests.test_named_retry_and_changed_filename_conflict",
+      "status": "PASS"
+    },
+    {
+      "test": "test_dataset_source.DatasetSourceTests.test_reject_malformed_encoding",
+      "status": "PASS"
+    },
+    {
+      "test": "test_dataset_source.DatasetSourceTests.test_reject_paths_control_blank_and_oversized_metadata",
+      "status": "PASS"
+    },
+    {
+      "test": "test_dataset_source.DatasetSourceTests.test_source_metadata_stays_within_view_scope",
+      "status": "PASS"
+    },
+    {
+      "test": "test_dataset_source.DatasetSourceTests.test_unicode_filename_persists_in_result_list_detail_and_restart",
+      "status": "PASS"
+    },
+    {
+      "test": "test_dataset_source.DatasetSourceTests.test_unknown_legacy_source_is_none_without_inference",
+      "status": "PASS"
+    },
+    {
+      "test": "test_dataset_source.DatasetSourceTests.test_unnamed_legacy_request_hash_and_cached_result_compatible",
+      "status": "PASS"
+    },
+    {
+      "test": "test_detection_modes.DetectionModeTests.test_saved_boundary_and_missing_account_across_service_restart",
+      "status": "PASS"
+    },
+    {
+      "test": "test_detection_regression.AlertKeyTests.test_key_fields",
+      "status": "PASS"
+    },
+    {
+      "test": "test_detection_regression.CompareAlertsTests.test_match",
+      "status": "PASS"
+    },
+    {
+      "test": "test_detection_regression.CompareAlertsTests.test_missing_and_extra",
+      "status": "PASS"
+    },
+    {
+      "test": "test_detection_regression.CompareIdsTests.test_missing",
+      "status": "PASS"
+    },
+    {
+      "test": "test_detection_regression.CompareIdsTests.test_order_independent",
+      "status": "PASS"
+    },
+    {
+      "test": "test_detection_regression.CompareStatsTests.test_match",
+      "status": "PASS"
+    },
+    {
+      "test": "test_detection_regression.CompareStatsTests.test_mismatch",
+      "status": "PASS"
+    },
+    {
+      "test": "test_domain.DomainContractTests.test_all_frozen_public_imports_and_detections",
+      "status": "PASS"
+    },
+    {
+      "test": "test_domain.DomainContractTests.test_boolean_float_unknown_and_code_rules_rejected",
+      "status": "PASS"
+    },
+    {
+      "test": "test_domain.DomainContractTests.test_conflicts_are_order_independent",
+      "status": "PASS"
+    },
+    {
+      "test": "test_domain.DomainContractTests.test_diagnostics_line_numbers_follow_file_order",
+      "status": "PASS"
+    },
+    {
+      "test": "test_domain.DomainContractTests.test_exact_file_and_row_budgets",
+      "status": "PASS"
+    },
+    {
+      "test": "test_domain.DomainContractTests.test_group_bucket_and_alert_budgets_fail_instead_of_truncating",
+      "status": "PASS"
+    },
+    {
+      "test": "test_e1_experiment.AlertMatchesObjectTests.test_match",
+      "status": "PASS"
+    },
+    {
+      "test": "test_e1_experiment.AlertMatchesObjectTests.test_mismatch_group",
+      "status": "PASS"
+    },
+    {
+      "test": "test_e1_experiment.AlertMatchesObjectTests.test_mismatch_seconds",
+      "status": "PASS"
+    },
+    {
+      "test": "test_e1_experiment.AlertMatchesObjectTests.test_mismatch_window",
+      "status": "PASS"
+    },
+    {
+      "test": "test_e1_experiment.ClassifyTests.test_fn",
+      "status": "PASS"
+    },
+    {
+      "test": "test_e1_experiment.ClassifyTests.test_fp",
+      "status": "PASS"
+    },
+    {
+      "test": "test_e1_experiment.ClassifyTests.test_tn",
+      "status": "PASS"
+    },
+    {
+      "test": "test_e1_experiment.ClassifyTests.test_tp",
+      "status": "PASS"
+    },
+    {
+      "test": "test_e1_experiment.ClassifyTests.test_unknown_excluded",
+      "status": "PASS"
+    },
+    {
+      "test": "test_e1_experiment.ComputeMetricsTests.test_all_excluded",
+      "status": "PASS"
+    },
+    {
+      "test": "test_e1_experiment.ComputeMetricsTests.test_full_denominators",
+      "status": "PASS"
+    },
+    {
+      "test": "test_e1_experiment.ComputeMetricsTests.test_single_factor_difference",
+      "status": "PASS"
+    },
+    {
+      "test": "test_e1_experiment.ComputeMetricsTests.test_zero_fpr_denominator",
+      "status": "PASS"
+    },
+    {
+      "test": "test_e1_experiment.ComputeMetricsTests.test_zero_precision_denominator",
+      "status": "PASS"
+    },
+    {
+      "test": "test_e1_experiment.ComputeMetricsTests.test_zero_recall_denominator",
+      "status": "PASS"
+    },
+    {
+      "test": "test_e1_experiment.NormalizeWindowStartTests.test_no_millis_normalized",
+      "status": "PASS"
+    },
+    {
+      "test": "test_e1_experiment.NormalizeWindowStartTests.test_with_millis_stable",
+      "status": "PASS"
+    },
+    {
+      "test": "test_e1_experiment.PredictForObjectTests.test_matching_alert_is_anomalous",
+      "status": "PASS"
+    },
+    {
+      "test": "test_e1_experiment.PredictForObjectTests.test_no_alerts_is_normal",
+      "status": "PASS"
+    },
+    {
+      "test": "test_e1_experiment.PredictForObjectTests.test_nonmatching_alert_is_normal",
+      "status": "PASS"
+    },
+    {
+      "test": "test_e1_experiment.ResolveOutPathTests.test_existing_file_refused",
+      "status": "PASS"
+    },
+    {
+      "test": "test_e1_experiment.ResolveOutPathTests.test_file_created_during_experiment_is_not_overwritten",
+      "status": "PASS"
+    },
+    {
+      "test": "test_e1_experiment.ResolveOutPathTests.test_new_path_inside_evidence_accepted",
+      "status": "PASS"
+    },
+    {
+      "test": "test_e1_experiment.ResolveOutPathTests.test_outside_evidence_refused",
+      "status": "PASS"
+    },
+    {
+      "test": "test_e2_change.AlertViewTests.test_order_independent",
+      "status": "PASS"
+    },
+    {
+      "test": "test_e2_change.DiffTests.test_event_count_difference_reported",
+      "status": "PASS"
+    },
+    {
+      "test": "test_e2_change.DiffTests.test_no_difference",
+      "status": "PASS"
+    },
+    {
+      "test": "test_e2_change.DiffTests.test_stats_difference_reported",
+      "status": "PASS"
+    },
+    {
+      "test": "test_e2_change.ImportViewTests.test_excludes_dataset_identity",
+      "status": "PASS"
+    },
+    {
+      "test": "test_e2_change.IsoOffsetTests.test_epoch_in_east_eight",
+      "status": "PASS"
+    },
+    {
+      "test": "test_e2_change.IsoOffsetTests.test_half_hour_offset_round_trip",
+      "status": "PASS"
+    },
+    {
+      "test": "test_e2_change.IsoOffsetTests.test_millisecond_precision_kept",
+      "status": "PASS"
+    },
+    {
+      "test": "test_e2_change.IsoOffsetTests.test_same_instant_across_offsets",
+      "status": "PASS"
+    },
+    {
+      "test": "test_e2_change.RegressionArchiveTests.test_alert_mismatch_archived_with_nonzero_exit",
+      "status": "PASS"
+    },
+    {
+      "test": "test_e2_change.RegressionArchiveTests.test_existing_report_is_not_overwritten",
+      "status": "PASS"
+    },
+    {
+      "test": "test_e2_change.RegressionArchiveTests.test_import_mismatch_flags_do_not_claim_alert_difference",
+      "status": "PASS"
+    },
+    {
+      "test": "test_e2_change.ShiftRawTests.test_bad_line_kept_verbatim",
+      "status": "PASS"
+    },
+    {
+      "test": "test_e2_change.ShiftRawTests.test_blank_line_preserved",
+      "status": "PASS"
+    },
+    {
+      "test": "test_e2_change.ShiftRawTests.test_valid_time_rewritten_same_instant",
+      "status": "PASS"
+    },
+    {
+      "test": "test_edit_and_context.EditContextTests.test_account_context_uses_original_group_before_masking",
+      "status": "PASS"
+    },
+    {
+      "test": "test_edit_and_context.EditContextTests.test_context_opt_in_bounds_scope_redaction_and_detection_evidence_unchanged",
+      "status": "PASS"
+    },
+    {
+      "test": "test_edit_and_context.EditContextTests.test_difference_covers_all_rule_fields_without_mutating_rules",
+      "status": "PASS"
+    },
+    {
+      "test": "test_edit_and_context.EditContextTests.test_edit_binding_survives_clarification_and_rejects_cross_scope_or_grafting",
+      "status": "PASS"
+    },
+    {
+      "test": "test_edit_and_context.EditContextTests.test_expanded_live_edit_filters_save_validate_activate_and_worker",
+      "status": "PASS"
+    },
+    {
+      "test": "test_edit_and_context.EditContextTests.test_live_edit_preserves_identity_and_old_run_and_requires_new_validation",
+      "status": "PASS"
+    },
+    {
+      "test": "test_evidence_export.EvidenceExportTests.test_export_content_disposition",
+      "status": "PASS"
+    },
+    {
+      "test": "test_evidence_export.EvidenceExportTests.test_export_nonexistent_alert",
+      "status": "PASS"
+    },
+    {
+      "test": "test_evidence_export.EvidenceExportTests.test_export_pack_structure",
+      "status": "PASS"
+    },
+    {
+      "test": "test_evidence_export.EvidenceExportTests.test_export_raw_requires_raw_read",
+      "status": "PASS"
+    },
+    {
+      "test": "test_evidence_export.EvidenceExportTests.test_export_unauthenticated",
+      "status": "PASS"
+    },
+    {
+      "test": "test_evidence_export.EvidenceExportTests.test_export_writes_audit",
+      "status": "PASS"
+    },
+    {
+      "test": "test_export_regressions.ExportRegressionTests.test_audit_failure_blocks_download_and_retry_recovers",
+      "status": "PASS"
+    },
+    {
+      "test": "test_export_regressions.ExportRegressionTests.test_audit_insert_then_error_rolls_back",
+      "status": "PASS"
+    },
+    {
+      "test": "test_export_regressions.ExportRegressionTests.test_failed_attempt_audit_storage_error_uses_same_contract",
+      "status": "PASS"
+    },
+    {
+      "test": "test_export_regressions.ExportRegressionTests.test_failed_scope_and_raw_attempts_audited",
+      "status": "PASS"
+    },
+    {
+      "test": "test_export_regressions.ExportRegressionTests.test_invalid_exports_audited_and_linked",
+      "status": "PASS"
+    },
+    {
+      "test": "test_export_regressions.ExportRegressionTests.test_success_identity_and_filter_audit_redaction",
+      "status": "PASS"
+    },
+    {
+      "test": "test_generation_failures.GenerationFailureTests.test_empty_before_any_failure",
+      "status": "PASS"
+    },
+    {
+      "test": "test_generation_failures.GenerationFailureTests.test_failure_record_is_readable",
+      "status": "PASS"
+    },
+    {
+      "test": "test_generation_failures.GenerationFailureTests.test_filter_by_code_and_dataset",
+      "status": "PASS"
+    },
+    {
+      "test": "test_generation_failures.GenerationFailureTests.test_long_request_text_is_truncated",
+      "status": "PASS"
+    },
+    {
+      "test": "test_generation_failures.GenerationFailureTests.test_other_scope_is_not_visible",
+      "status": "PASS"
+    },
+    {
+      "test": "test_generation_failures.GenerationFailureTests.test_record_exposes_only_whitelisted_fields",
+      "status": "PASS"
+    },
+    {
+      "test": "test_generation_failures.GenerationFailureTests.test_unauthenticated_rejected",
+      "status": "PASS"
+    },
+    {
+      "test": "test_generation_failures.GenerationFailureTests.test_unknown_filter_rejected",
+      "status": "PASS"
+    },
+    {
+      "test": "test_grounded_number_forms.GroundedNumberFormsTests.test_latest_spelling_changes_still_trigger_conflict",
+      "status": "PASS"
+    },
+    {
+      "test": "test_grounded_number_forms.GroundedNumberFormsTests.test_malformed_or_out_of_scope_numbers_not_partially_accepted",
+      "status": "PASS"
+    },
+    {
+      "test": "test_grounded_number_forms.GroundedNumberFormsTests.test_normalized_quote_is_not_original_evidence",
+      "status": "PASS"
+    },
+    {
+      "test": "test_grounded_number_forms.GroundedNumberFormsTests.test_numbers_inside_literal_path_are_not_instructions",
+      "status": "PASS"
+    },
+    {
+      "test": "test_grounded_number_forms.GroundedNumberFormsTests.test_screenshot_phrase_compiles_exact_semantics",
+      "status": "PASS"
+    },
+    {
+      "test": "test_grounded_number_forms.GroundedNumberFormsTests.test_supported_equivalent_spelling",
+      "status": "PASS"
+    },
+    {
+      "test": "test_grounded_number_forms.GroundedNumberFormsTests.test_wrong_number_or_operator_remains_rejected",
+      "status": "PASS"
+    },
+    {
+      "test": "test_lifecycle_defaults.LifecycleDefaultsTests.test_current_template_adapter_uses_upgraded_registry_without_paid_calls",
+      "status": "PASS"
+    },
+    {
+      "test": "test_lifecycle_defaults.LifecycleDefaultsTests.test_default_upgrade_keeps_old_suggestion_acceptance_and_rule_hash",
+      "status": "PASS"
+    },
+    {
+      "test": "test_lifecycle_defaults.LifecycleDefaultsTests.test_disable_permission_and_audit_failure_roll_back",
+      "status": "PASS"
+    },
+    {
+      "test": "test_lifecycle_defaults.LifecycleDefaultsTests.test_disable_retry_failure_reenable_and_old_evidence_preserved",
+      "status": "PASS"
+    },
+    {
+      "test": "test_lifecycle_defaults.LifecycleDefaultsTests.test_generate_save_validate_retries_have_one_effect",
+      "status": "PASS"
+    },
+    {
+      "test": "test_lifecycle_defaults.LifecycleDefaultsTests.test_lifecycle_success_retry_and_failure_have_request_links",
+      "status": "PASS"
+    },
+    {
+      "test": "test_lifecycle_defaults.LifecycleDefaultsTests.test_rollback_to_historical_version_keeps_latest_and_history",
+      "status": "PASS"
+    },
+    {
+      "test": "test_lifecycle_defaults.LifecycleDefaultsTests.test_same_registry_version_cannot_be_overwritten_on_restart",
+      "status": "PASS"
+    },
+    {
+      "test": "test_lifecycle_defaults.LifecycleDefaultsTests.test_v2_protocol_still_rejects_unregistered_or_malformed_suggestions",
+      "status": "PASS"
+    },
+    {
+      "test": "test_live_fault_injection.LiveFaultInstrumentationTests.test_balance_delta_is_decimal_and_not_a_bill",
+      "status": "PASS"
+    },
+    {
+      "test": "test_live_fault_injection.LiveFaultInstrumentationTests.test_real_transport_boundary_loses_first_response_but_preserves_call_ledger",
+      "status": "PASS"
+    },
+    {
+      "test": "test_live_model_cases.VerdictTests.test_complete_response_required_and_valid_candidate_not_rejected",
+      "status": "PASS"
+    },
+    {
+      "test": "test_live_model_cases.VerdictTests.test_default_registration_requires_actual_suggestion",
+      "status": "PASS"
+    },
+    {
+      "test": "test_live_model_cases.VerdictTests.test_exit_code_and_existing_report_protection",
+      "status": "PASS"
+    },
+    {
+      "test": "test_live_model_cases.VerdictTests.test_failed_setup_is_not_reissued_as_new_conversation",
+      "status": "PASS"
+    },
+    {
+      "test": "test_live_model_cases.VerdictTests.test_semantic_precondition_and_all_confirmed_fields",
+      "status": "PASS"
+    },
+    {
+      "test": "test_live_model_cases.VerdictTests.test_unavailable_or_unrelated_error_never_passes",
+      "status": "PASS"
+    },
+    {
+      "test": "test_model_provider.LiveAdapterTests.test_attempt_deadline_cancels_header_wait",
+      "status": "PASS"
+    },
+    {
+      "test": "test_model_provider.LiveAdapterTests.test_auth_rejection_fails_closed_without_retry_or_key_echo",
+      "status": "PASS"
+    },
+    {
+      "test": "test_model_provider.LiveAdapterTests.test_candidate_parsed_and_call_recorded",
+      "status": "PASS"
+    },
+    {
+      "test": "test_model_provider.LiveAdapterTests.test_clarification_keeps_server_confirmed_conditions",
+      "status": "PASS"
+    },
+    {
+      "test": "test_model_provider.LiveAdapterTests.test_cost_reservation_rejected_before_any_call",
+      "status": "PASS"
+    },
+    {
+      "test": "test_model_provider.LiveAdapterTests.test_diagnostic_capture_is_bounded_and_resets_between_calls",
+      "status": "PASS"
+    },
+    {
+      "test": "test_model_provider.LiveAdapterTests.test_diagnostics_never_capture_reasoning_or_auth_error_body",
+      "status": "PASS"
+    },
+    {
+      "test": "test_model_provider.LiveAdapterTests.test_diagnostics_opt_in_redacts_and_explains_schema_branch",
+      "status": "PASS"
+    },
+    {
+      "test": "test_model_provider.LiveAdapterTests.test_duplicate_json_keys_rejected",
+      "status": "PASS"
+    },
+    {
+      "test": "test_model_provider.LiveAdapterTests.test_explicit_change_of_confirmed_condition_rejected",
+      "status": "PASS"
+    },
+    {
+      "test": "test_model_provider.LiveAdapterTests.test_input_token_budget_rejected_before_any_call",
+      "status": "PASS"
+    },
+    {
+      "test": "test_model_provider.LiveAdapterTests.test_markdown_fence_rejected",
+      "status": "PASS"
+    },
+    {
+      "test": "test_model_provider.LiveAdapterTests.test_observed_status_string_and_group_array_deviations_stay_rejected",
+      "status": "PASS"
+    },
+    {
+      "test": "test_model_provider.LiveAdapterTests.test_raw_envelope_is_limited_before_json_parsing",
+      "status": "PASS"
+    },
+    {
+      "test": "test_model_provider.LiveAdapterTests.test_retry_cannot_spend_second_reservation",
+      "status": "PASS"
+    },
+    {
+      "test": "test_model_provider.LiveAdapterTests.test_retry_success_does_not_hide_unknown_first_cost",
+      "status": "PASS"
+    },
+    {
+      "test": "test_model_provider.LiveAdapterTests.test_server_error_then_success",
+      "status": "PASS"
+    },
+    {
+      "test": "test_model_provider.LiveAdapterTests.test_timeout_retried_once_then_reported",
+      "status": "PASS"
+    },
+    {
+      "test": "test_model_provider.LiveAdapterTests.test_timeout_then_success_on_second_attempt",
+      "status": "PASS"
+    },
+    {
+      "test": "test_model_provider.LiveAdapterTests.test_total_deadline_cancels_real_local_trickle_stream",
+      "status": "PASS"
+    },
+    {
+      "test": "test_model_provider.LiveAdapterTests.test_unknown_usage_is_not_reported_as_zero_cost",
+      "status": "PASS"
+    },
+    {
+      "test": "test_model_provider.LiveAdapterTests.test_unsupported_keeps_confirmed_conditions",
+      "status": "PASS"
+    },
+    {
+      "test": "test_model_provider.LiveConfigTests.test_complete_config_builds_adapter",
+      "status": "PASS"
+    },
+    {
+      "test": "test_model_provider.LiveConfigTests.test_live_mode_requires_provider_key_and_money",
+      "status": "PASS"
+    },
+    {
+      "test": "test_model_provider.LiveConfigTests.test_non_https_endpoint_rejected",
+      "status": "PASS"
+    },
+    {
+      "test": "test_model_provider.LiveConfigTests.test_system_prompt_states_protocol_and_treats_log_text_as_data",
+      "status": "PASS"
+    },
+    {
+      "test": "test_queue_assignee_filter.AssigneeFilterApiTests.test_export_accepts_assignee_filter",
+      "status": "PASS"
+    },
+    {
+      "test": "test_queue_assignee_filter.AssigneeFilterApiTests.test_me_returns_only_own_queue",
+      "status": "PASS"
+    },
+    {
+      "test": "test_queue_assignee_filter.AssigneeFilterApiTests.test_unassigned_queue",
+      "status": "PASS"
+    },
+    {
+      "test": "test_queue_assignee_filter.AssigneeFilterApiTests.test_unknown_assignee_returns_empty",
+      "status": "PASS"
+    },
+    {
+      "test": "test_queue_assignee_filter.AssigneeFilterApiTests.test_unrelated_query_key_is_rejected",
+      "status": "PASS"
+    },
+    {
+      "test": "test_queue_assignee_filter.AssigneeFilterTests.test_assignee_combines_with_status",
+      "status": "PASS"
+    },
+    {
+      "test": "test_queue_assignee_filter.AssigneeFilterTests.test_exact_assignee",
+      "status": "PASS"
+    },
+    {
+      "test": "test_queue_assignee_filter.AssigneeFilterTests.test_me_is_resolved_server_side",
+      "status": "PASS"
+    },
+    {
+      "test": "test_queue_assignee_filter.AssigneeFilterTests.test_unassigned_matches_blank_and_missing",
+      "status": "PASS"
+    },
+    {
+      "test": "test_queue_assignee_filter.AssigneeFilterTests.test_unknown_filter_still_rejected",
+      "status": "PASS"
+    },
+    {
+      "test": "test_r1_template_expansion.ExpandedR1Tests.test_account_group_window_and_strict_threshold_combinations",
+      "status": "PASS"
+    },
+    {
+      "test": "test_r1_template_expansion.ExpandedR1Tests.test_all_five_fields_and_login_status_narrowing",
+      "status": "PASS"
+    },
+    {
+      "test": "test_r1_template_expansion.ExpandedR1Tests.test_cartesian_template_and_predicate_combinations",
+      "status": "PASS"
+    },
+    {
+      "test": "test_r1_template_expansion.ExpandedR1Tests.test_field_data_is_not_an_instruction_or_intent",
+      "status": "PASS"
+    },
+    {
+      "test": "test_r1_template_expansion.ExpandedR1Tests.test_generated_five_field_and_filters_reject_each_counterexample",
+      "status": "PASS"
+    },
+    {
+      "test": "test_r1_template_expansion.ExpandedR1Tests.test_invented_values_and_nested_fake_clauses_rejected",
+      "status": "PASS"
+    },
+    {
+      "test": "test_r1_template_expansion.ExpandedR1Tests.test_missing_explicit_type_or_omitted_predicate_requires_clarification",
+      "status": "PASS"
+    },
+    {
+      "test": "test_r1_template_expansion.ExpandedR1Tests.test_multiturn_preserves_narrowed_filters_and_rejects_changes",
+      "status": "PASS"
+    },
+    {
+      "test": "test_r1_template_expansion.ExpandedR1Tests.test_refuse_unsupported_and_unparsed_constraints",
+      "status": "PASS"
+    },
+    {
+      "test": "test_r1_template_expansion.ExpandedR1Tests.test_schema_limits_and_old_internal_version_are_not_coerced",
+      "status": "PASS"
+    },
+    {
+      "test": "test_recovery.RecoveryTests.test_cli_backup_reset_restore_and_workspace_guards",
+      "status": "PASS"
+    },
+    {
+      "test": "test_recovery.RecoveryTests.test_restart_preserves_data_and_marks_incomplete_run_failed",
+      "status": "PASS"
+    },
+    {
+      "test": "test_rule_diff.RuleDiffTests.test_compare_two_stored_versions",
+      "status": "PASS"
+    },
+    {
+      "test": "test_rule_diff.RuleDiffTests.test_diff_matches_recorded_save_diff",
+      "status": "PASS"
+    },
+    {
+      "test": "test_rule_diff.RuleDiffTests.test_missing_rule_not_found",
+      "status": "PASS"
+    },
+    {
+      "test": "test_rule_diff.RuleDiffTests.test_reverse_direction_reports_opposite_values",
+      "status": "PASS"
+    },
+    {
+      "test": "test_rule_diff.RuleDiffTests.test_same_version_has_no_changes",
+      "status": "PASS"
+    },
+    {
+      "test": "test_rule_diff.RuleDiffTests.test_unknown_query_field_rejected",
+      "status": "PASS"
+    },
+    {
+      "test": "test_rule_diff.RuleDiffTests.test_version_out_of_range_rejected",
+      "status": "PASS"
+    },
+    {
+      "test": "test_rule_diff.RuleDiffTests.test_viewer_without_scope_forbidden",
+      "status": "PASS"
+    },
+    {
+      "test": "test_rule_management.RuleManagementTests.test_canonical_filters_and_integer_comparison_equivalence",
+      "status": "PASS"
+    },
+    {
+      "test": "test_rule_management.RuleManagementTests.test_catalog_separates_active_type_from_latest",
+      "status": "PASS"
+    },
+    {
+      "test": "test_rule_management.RuleManagementTests.test_classification_revision_idempotency_and_no_rule_mutation",
+      "status": "PASS"
+    },
+    {
+      "test": "test_rule_management.RuleManagementTests.test_containment_warns_but_distinct_levels_can_coexist",
+      "status": "PASS"
+    },
+    {
+      "test": "test_rule_management.RuleManagementTests.test_deleted_and_inactive_export",
+      "status": "PASS"
+    },
+    {
+      "test": "test_rule_management.RuleManagementTests.test_different_statistics_not_classed_as_redundant",
+      "status": "PASS"
+    },
+    {
+      "test": "test_rule_management.RuleManagementTests.test_duplicate_concurrent_enable_only_one_succeeds",
+      "status": "PASS"
+    },
+    {
+      "test": "test_rule_management.RuleManagementTests.test_duplicate_enable_blocked_preserves_first",
+      "status": "PASS"
+    },
+    {
+      "test": "test_rule_management.RuleManagementTests.test_equal_other_scope_is_information_and_activation_allowed",
+      "status": "PASS"
+    },
+    {
+      "test": "test_rule_management.RuleManagementTests.test_export_fails_if_audit_cannot_commit",
+      "status": "PASS"
+    },
+    {
+      "test": "test_rule_management.RuleManagementTests.test_filter_containment_reported_for_broader_peer",
+      "status": "PASS"
+    },
+    {
+      "test": "test_rule_management.RuleManagementTests.test_filter_scope_and_threshold_containment",
+      "status": "PASS"
+    },
+    {
+      "test": "test_rule_management.RuleManagementTests.test_nonempty_bucket_coverage_not_universal_logs",
+      "status": "PASS"
+    },
+    {
+      "test": "test_rule_management.RuleManagementTests.test_other_scope_containment_is_not_reported",
+      "status": "PASS"
+    },
+    {
+      "test": "test_rule_management.RuleManagementTests.test_other_scope_deleted_rule_not_reported",
+      "status": "PASS"
+    },
+    {
+      "test": "test_rule_management.RuleManagementTests.test_other_scope_hidden_without_view_and_after_revoke",
+      "status": "PASS"
+    },
+    {
+      "test": "test_rule_management.RuleManagementTests.test_relations_latest_and_active_versions_identified",
+      "status": "PASS"
+    },
+    {
+      "test": "test_rule_management.RuleManagementTests.test_saved_vs_active_export_after_edit",
+      "status": "PASS"
+    },
+    {
+      "test": "test_rule_management.RuleManagementTests.test_scope_permissions_and_export_audit",
+      "status": "PASS"
+    },
+    {
+      "test": "test_rule_management.RuleManagementTests.test_unknown_query_and_unauthenticated_access",
+      "status": "PASS"
+    },
+    {
+      "test": "test_rule_templates.TemplateTests.test_http_count_and_distinct_templates_have_correct_units",
+      "status": "PASS"
+    },
+    {
+      "test": "test_rule_templates.TemplateTests.test_incompatible_intent_and_confirmed_changes_cannot_widen_rule",
+      "status": "PASS"
+    },
+    {
+      "test": "test_rule_templates.TemplateTests.test_live_adapter_uses_slots_and_preserves_two_turn_history",
+      "status": "PASS"
+    },
+    {
+      "test": "test_rule_templates.TemplateTests.test_login_template_prevents_observed_http_false_match",
+      "status": "PASS"
+    },
+    {
+      "test": "test_rule_templates.TemplateTests.test_model_string_questions_are_not_normalized_into_objects",
+      "status": "PASS"
+    },
+    {
+      "test": "test_rule_templates.TemplateTests.test_partial_conditions_clarify_without_assuming_threshold",
+      "status": "PASS"
+    },
+    {
+      "test": "test_rule_templates.TemplateTests.test_typed_slots_and_unknown_fields_are_rejected",
+      "status": "PASS"
+    },
+    {
+      "test": "test_rule_templates.TemplateTests.test_unknown_and_unsupported_never_produce_candidates",
+      "status": "PASS"
+    },
+    {
+      "test": "test_rule_templates.TemplateTests.test_user_quote_required_and_assistant_default_is_not_authority",
+      "status": "PASS"
+    },
+    {
+      "test": "test_run_detail.RunDetailTests.test_alert_totals_present",
+      "status": "PASS"
+    },
+    {
+      "test": "test_run_detail.RunDetailTests.test_missing_run_not_found",
+      "status": "PASS"
+    },
+    {
+      "test": "test_run_detail.RunDetailTests.test_summary_does_not_dump_rule_contents",
+      "status": "PASS"
+    },
+    {
+      "test": "test_run_detail.RunDetailTests.test_summary_has_identity_and_versions",
+      "status": "PASS"
+    },
+    {
+      "test": "test_run_detail.RunDetailTests.test_viewer_without_scope_forbidden",
+      "status": "PASS"
+    },
+    {
+      "test": "test_session_cleanup.SessionCleanupTests.test_startup_and_login_remove_only_expired_rows",
+      "status": "PASS"
+    },
+    {
+      "test": "test_static_ui_controls.AlertFilterMarkupTests.test_filter_fields_named",
+      "status": "PASS"
+    },
+    {
+      "test": "test_static_ui_controls.AlertFilterMarkupTests.test_filter_form_present",
+      "status": "PASS"
+    },
+    {
+      "test": "test_static_ui_controls.AlertFilterMarkupTests.test_filter_status_region_present",
+      "status": "PASS"
+    },
+    {
+      "test": "test_static_ui_controls.AlertFilterMarkupTests.test_reset_and_export_buttons_present",
+      "status": "PASS"
+    },
+    {
+      "test": "test_static_ui_controls.AlertFilterScriptTests.test_alerts_list_request_uses_filters",
+      "status": "PASS"
+    },
+    {
+      "test": "test_static_ui_controls.AlertFilterScriptTests.test_export_endpoint_used",
+      "status": "PASS"
+    },
+    {
+      "test": "test_static_ui_controls.AlertFilterScriptTests.test_filter_values_trimmed",
+      "status": "PASS"
+    },
+    {
+      "test": "test_static_ui_controls.AlertFilterScriptTests.test_reset_clears_state",
+      "status": "PASS"
+    },
+    {
+      "test": "test_static_ui_controls.AuditExportUiTests.test_export_buttons_present",
+      "status": "PASS"
+    },
+    {
+      "test": "test_static_ui_controls.AuditExportUiTests.test_export_endpoint_used",
+      "status": "PASS"
+    },
+    {
+      "test": "test_static_ui_controls.AuditExportUiTests.test_export_reuses_current_filters",
+      "status": "PASS"
+    },
+    {
+      "test": "test_static_ui_controls.AuditFilterMarkupTests.test_audit_filter_fields_named",
+      "status": "PASS"
+    },
+    {
+      "test": "test_static_ui_controls.AuditFilterMarkupTests.test_audit_filter_form_present",
+      "status": "PASS"
+    },
+    {
+      "test": "test_static_ui_controls.AuditFilterMarkupTests.test_audit_reset_button_present",
+      "status": "PASS"
+    },
+    {
+      "test": "test_static_ui_controls.AuditFilterScriptTests.test_audit_refresh_guards_stale_responses",
+      "status": "PASS"
+    },
+    {
+      "test": "test_static_ui_controls.AuditFilterScriptTests.test_audit_request_uses_filters",
+      "status": "PASS"
+    },
+    {
+      "test": "test_static_ui_controls.AuditFilterScriptTests.test_audit_reset_clears_state",
+      "status": "PASS"
+    },
+    {
+      "test": "test_static_ui_controls.BulkReviewSlaUiTests.test_bulk_confirm_only_offers_triaged_alerts",
+      "status": "PASS"
+    },
+    {
+      "test": "test_static_ui_controls.BulkReviewSlaUiTests.test_bulk_controls_present",
+      "status": "PASS"
+    },
+    {
+      "test": "test_static_ui_controls.BulkReviewSlaUiTests.test_bulk_copy_states_atomicity_and_review_gate",
+      "status": "PASS"
+    },
+    {
+      "test": "test_static_ui_controls.BulkReviewSlaUiTests.test_bulk_endpoint_used_for_both_actions",
+      "status": "PASS"
+    },
+    {
+      "test": "test_static_ui_controls.BulkReviewSlaUiTests.test_bulk_selection_sends_expected_revision",
+      "status": "PASS"
+    },
+    {
+      "test": "test_static_ui_controls.BulkReviewSlaUiTests.test_review_controls_present",
+      "status": "PASS"
+    },
+    {
+      "test": "test_static_ui_controls.BulkReviewSlaUiTests.test_review_endpoint_and_gate_copy",
+      "status": "PASS"
+    },
+    {
+      "test": "test_static_ui_controls.BulkReviewSlaUiTests.test_sla_controls_present",
+      "status": "PASS"
+    },
+    {
+      "test": "test_static_ui_controls.BulkReviewSlaUiTests.test_sla_view_and_reminder_are_labelled_local",
+      "status": "PASS"
+    },
+    {
+      "test": "test_static_ui_controls.DatasetDetailUiTests.test_detail_button_labelled",
+      "status": "PASS"
+    },
+    {
+      "test": "test_static_ui_controls.DatasetDetailUiTests.test_detail_container_present",
+      "status": "PASS"
+    },
+    {
+      "test": "test_static_ui_controls.DatasetDetailUiTests.test_detail_request_used",
+      "status": "PASS"
+    },
+    {
+      "test": "test_static_ui_controls.DiagnosticsExportUiTests.test_both_formats_offered",
+      "status": "PASS"
+    },
+    {
+      "test": "test_static_ui_controls.DiagnosticsExportUiTests.test_export_endpoint_used",
+      "status": "PASS"
+    },
+    {
+      "test": "test_static_ui_controls.DiagnosticsExportUiTests.test_links_only_for_datasets_with_diagnostics",
+      "status": "PASS"
+    },
+    {
+      "test": "test_static_ui_controls.GenerationFailureUiTests.test_empty_state_explained",
+      "status": "PASS"
+    },
+    {
+      "test": "test_static_ui_controls.GenerationFailureUiTests.test_failure_code_encoded",
+      "status": "PASS"
+    },
+    {
+      "test": "test_static_ui_controls.GenerationFailureUiTests.test_failure_controls_present",
+      "status": "PASS"
+    },
+    {
+      "test": "test_static_ui_controls.GenerationFailureUiTests.test_failure_endpoint_used",
+      "status": "PASS"
+    },
+    {
+      "test": "test_static_ui_controls.PendingSecondReviewAndHistoryExportUiTests.test_history_export_links_go_into_the_output_container",
+      "status": "PASS"
+    },
+    {
+      "test": "test_static_ui_controls.PendingSecondReviewAndHistoryExportUiTests.test_history_export_links_use_the_new_route",
+      "status": "PASS"
+    },
+    {
+      "test": "test_static_ui_controls.PendingSecondReviewAndHistoryExportUiTests.test_pending_queue_copy_does_not_promise_auto_close",
+      "status": "PASS"
+    },
+    {
+      "test": "test_static_ui_controls.PendingSecondReviewAndHistoryExportUiTests.test_pending_queue_endpoint_used_with_the_review_list",
+      "status": "PASS"
+    },
+    {
+      "test": "test_static_ui_controls.PendingSecondReviewAndHistoryExportUiTests.test_script_version_bumped_for_the_cache",
+      "status": "PASS"
+    },
+    {
+      "test": "test_static_ui_controls.ReviewWorkbenchUiTests.test_action_form_offers_declared_action_types",
+      "status": "PASS"
+    },
+    {
+      "test": "test_static_ui_controls.ReviewWorkbenchUiTests.test_action_request_and_revoke_endpoints_used",
+      "status": "PASS"
+    },
+    {
+      "test": "test_static_ui_controls.ReviewWorkbenchUiTests.test_claim_form_names_assignee_and_reason",
+      "status": "PASS"
+    },
+    {
+      "test": "test_static_ui_controls.ReviewWorkbenchUiTests.test_claim_uses_revision_and_endpoints",
+      "status": "PASS"
+    },
+    {
+      "test": "test_static_ui_controls.ReviewWorkbenchUiTests.test_history_button_and_output_container_have_distinct_ids",
+      "status": "PASS"
+    },
+    {
+      "test": "test_static_ui_controls.ReviewWorkbenchUiTests.test_history_is_labelled_read_only",
+      "status": "PASS"
+    },
+    {
+      "test": "test_static_ui_controls.ReviewWorkbenchUiTests.test_queue_filter_offers_me_and_unassigned",
+      "status": "PASS"
+    },
+    {
+      "test": "test_static_ui_controls.ReviewWorkbenchUiTests.test_review_controls_present",
+      "status": "PASS"
+    },
+    {
+      "test": "test_static_ui_controls.ReviewWorkbenchUiTests.test_unclaimed_alert_is_visible_in_list",
+      "status": "PASS"
+    },
+    {
+      "test": "test_static_ui_controls.RuleDiffUiTests.test_compare_is_read_only_labelled",
+      "status": "PASS"
+    },
+    {
+      "test": "test_static_ui_controls.RuleDiffUiTests.test_detail_container_present",
+      "status": "PASS"
+    },
+    {
+      "test": "test_static_ui_controls.RuleDiffUiTests.test_diff_area_present",
+      "status": "PASS"
+    },
+    {
+      "test": "test_static_ui_controls.RuleDiffUiTests.test_diff_request_uses_selected_versions",
+      "status": "PASS"
+    },
+    {
+      "test": "test_static_ui_controls.RuleDiffUiTests.test_shared_diff_labels_not_duplicated",
+      "status": "PASS"
+    },
+    {
+      "test": "test_static_ui_controls.RuleDiffUiTests.test_single_version_reports_no_history",
+      "status": "PASS"
+    },
+    {
+      "test": "test_static_ui_controls.RuleRollbackUiTests.test_rollback_entry_only_for_historical_versions",
+      "status": "PASS"
+    },
+    {
+      "test": "test_static_ui_controls.RuleRollbackUiTests.test_rollback_notice_present",
+      "status": "PASS"
+    },
+    {
+      "test": "test_static_ui_controls.RuleRollbackUiTests.test_rollback_state_is_cleared",
+      "status": "PASS"
+    },
+    {
+      "test": "test_static_ui_controls.RuleRollbackUiTests.test_rollback_uses_latest_and_active_as_concurrency_guards",
+      "status": "PASS"
+    },
+    {
+      "test": "test_static_ui_controls.RunDetailUiTests.test_button_attached_to_each_run",
+      "status": "PASS"
+    },
+    {
+      "test": "test_static_ui_controls.RunDetailUiTests.test_container_present",
+      "status": "PASS"
+    },
+    {
+      "test": "test_static_ui_controls.RunDetailUiTests.test_detail_endpoint_used",
+      "status": "PASS"
+    },
+    {
+      "test": "test_static_ui_controls.RunDetailUiTests.test_summary_states_read_only",
+      "status": "PASS"
+    },
+    {
+      "test": "test_static_ui_controls.SimulatedActionUiTests.test_simulated_execution_is_explicit",
+      "status": "PASS"
+    },
+    {
+      "test": "test_static_ui_controls.SlaSummaryAndReviewExportUiTests.test_assignee_distribution_is_rendered",
+      "status": "PASS"
+    },
+    {
+      "test": "test_static_ui_controls.SlaSummaryAndReviewExportUiTests.test_failure_records_load_without_a_manual_filter",
+      "status": "PASS"
+    },
+    {
+      "test": "test_static_ui_controls.SlaSummaryAndReviewExportUiTests.test_no_duplicate_element_ids",
+      "status": "PASS"
+    },
+    {
+      "test": "test_static_ui_controls.SlaSummaryAndReviewExportUiTests.test_overdue_rows_can_open_evidence",
+      "status": "PASS"
+    },
+    {
+      "test": "test_static_ui_controls.SlaSummaryAndReviewExportUiTests.test_review_export_links_offered_in_both_formats",
+      "status": "PASS"
+    },
+    {
+      "test": "test_static_ui_controls.SlaSummaryAndReviewExportUiTests.test_sla_summary_endpoint_used",
+      "status": "PASS"
+    },
+    {
+      "test": "test_static_ui_controls.SlaSummaryAndReviewExportUiTests.test_summary_copy_stays_read_only",
+      "status": "PASS"
+    },
+    {
+      "test": "test_static_ui_controls.SlaSummaryAndReviewExportUiTests.test_summary_shows_stage_overdue_counts",
+      "status": "PASS"
+    },
+    {
+      "test": "test_template_recovery.TemplateRecoveryTests.test_current_template_adapter_retries_transient_error_then_records_both_attempts",
+      "status": "PASS"
+    },
+    {
+      "test": "test_template_recovery.TemplateRecoveryTests.test_exhausted_failures_preserve_context_and_recover_without_partial_candidate",
+      "status": "PASS"
+    }
+  ],
+  "session_cleanup_sha256": "07ab91163df72added105988bd130c064295ad69cf3590fbed7b27abab748d28"
+}

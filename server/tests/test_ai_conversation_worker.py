@@ -1548,3 +1548,48 @@ def test_agent_task_plan_requires_confirmation_and_applies_atomically(
     assert request["stream"] is True
     assert request["stream_options"] == {"include_usage": True}
     assert request["tools"][0]["function"]["name"] == "propose_itime_task_plan"
+
+
+def test_memory_cross_session_recall_and_worker_revalidation(
+    conversation_worker_client, conversation_worker_database_url, chat_upstream,
+):
+    client, url = conversation_worker_client, conversation_worker_database_url
+    upstream, endpoint = chat_upstream
+    upstream.reset("json")
+    publish_conversation_config(url, endpoint)
+    create_account(client, url)
+
+    def submit(content):
+        created = client.post(
+            "/api/v1/ai/conversations", json={"operation_id": str(uuid4())}
+        ).json()["conversation"]
+        response = client.post(
+            f"/api/v1/ai/conversations/{created['id']}/messages",
+            json={
+                "operation_id": str(uuid4()), "content": content, "response_mode": "auto",
+                "expected_conversation_version": created["version"],
+            },
+        )
+        assert response.status_code == 202, response.text
+        return response.json()["job"]["id"]
+
+    fact = "我习惯晨读英语，每次四十分钟"
+    first = submit(f"记住，{fact}。")
+    assert run_process_once(url)
+    assert job_snapshot(url, first)["job"]["status"] == "succeeded"
+    memory, = client.get("/api/v1/memories").json()["items"]
+    assert memory["content"] == fact and memory["kind"] == "preference"
+    next_job = submit("怎么练习英语听力？")
+    assert run_process_once(url)
+    assert job_snapshot(url, next_job)["job"]["status"] == "succeeded"
+    messages = upstream.request_snapshot()[-1]["body"]["messages"]
+    assert any(fact in row["content"] for row in messages if row["role"] == "system")
+    assert client.get("/api/v1/memories").json()["items"][0]["last_used_at"]
+    queued = submit("下一次英语听力怎么练？")
+    assert client.request(
+        "DELETE", f"/api/v1/memories/{memory['id']}",
+        json={"expected_version": 1, "operation_id": str(uuid4())},
+    ).is_success
+    assert run_process_once(url)
+    assert job_snapshot(url, queued)["job"]["status"] == "succeeded"
+    assert fact not in json.dumps(upstream.request_snapshot()[-1]["body"], ensure_ascii=False)

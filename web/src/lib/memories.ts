@@ -8,7 +8,10 @@ export interface Memory {
   kind: MemoryKind
   title: string | null
   content: string | null
-  source_type: 'review_proposal' | 'manual'
+  source_type: 'review_proposal' | 'manual' | 'ai_tool'
+  tags: string[]
+  last_used_at: string | null
+  source_conversation_id: string | null
   source_proposal_id: string | null
   lifecycle: MemoryLifecycle
   deleted_at: string | null
@@ -30,6 +33,7 @@ export interface MemoryDraft {
   kind: MemoryKind
   title: string
   content: string
+  tags: string[]
 }
 
 export async function getMemorySettings() {
@@ -51,11 +55,31 @@ export async function saveMemorySettings(
   }, 'PUT')).settings
 }
 
-export async function listMemories(lifecycle: 'active' | 'trashed' = 'active') {
-  return api<{
-    items: Memory[]
-    next_cursor: { before_time: string; before_id: string } | null
-  }>(`/memories?lifecycle=${lifecycle}&limit=100`)
+export type MemoryCursor = { before_time: string; before_id: string }
+export type MemorySuggestion = MemoryDraft & { evidence: string }
+
+export const kindLabels: Record<MemoryKind, string> = {
+  preference: '个人偏好', constraint: '固定限制', goal: '长期目标', context: '个人背景',
+}
+
+export function listMemories(
+  lifecycle: 'active' | 'trashed' = 'active',
+  query = '',
+  kind: MemoryKind | '' = '',
+  cursor: MemoryCursor | null = null,
+) {
+  const params = new URLSearchParams({ lifecycle, limit: '20' })
+  if (query) params.set('query', query)
+  if (kind) params.set('kind', kind)
+  if (cursor) {
+    params.set('before_time', cursor.before_time)
+    params.set('before_id', cursor.before_id)
+  }
+  return api<{ items: Memory[]; next_cursor: MemoryCursor | null }>(`/memories?${params}`)
+}
+
+export function getMemorySuggestions() {
+  return api<{ items: MemorySuggestion[]; reason: string }>('/memory-suggestions')
 }
 
 export async function createMemory(draft: MemoryDraft, operationId: string) {

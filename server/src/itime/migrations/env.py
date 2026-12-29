@@ -1,4 +1,5 @@
 import asyncio
+import sys
 
 from alembic import context
 from sqlalchemy.engine import Connection
@@ -15,6 +16,7 @@ from itime.config import get_settings
 from itime.data_export import models as data_export_models  # noqa: F401
 from itime.database import Base, Database
 from itime.execution import models as execution_models  # noqa: F401
+from itime.learning import models as learning_models  # noqa: F401
 from itime.planning import models as planning_models  # noqa: F401
 from itime.quota import models as quota_models  # noqa: F401
 from itime.review import models as review_models  # noqa: F401
@@ -54,4 +56,6 @@ if context.is_offline_mode():
     with context.begin_transaction():
         context.run_migrations()
 else:
+    if sys.platform == "win32":
+        asyncio.set_event_loop_policy(asyncio.WindowsSelectorEventLoopPolicy())
     asyncio.run(online())

@@ -352,6 +352,14 @@ async def prepare_candidate_rows(
                         }
                     )
 
+        if (
+            format_name == "screenshot"
+            and fields is not None
+            and fields.kind == "course"
+            and fields.start_date is None
+            and resolved is not None
+        ):
+            fields = fields.model_copy(update={"start_date": resolved.plan.start_date})
         candidate = CalendarImportCandidate(
             owner_id=owner_id,
             position=position,

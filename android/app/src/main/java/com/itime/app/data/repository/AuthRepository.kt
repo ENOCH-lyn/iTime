@@ -126,7 +126,7 @@ class AuthRepository(
     }
 
     private suspend fun clearLocalData() {
-        db.clearAllTables()
+        kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { db.clearAllTables() }
     }
 
     suspend fun updateBaseUrl(url: String) {

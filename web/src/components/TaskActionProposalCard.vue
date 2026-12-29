@@ -2,6 +2,7 @@
 import { computed, onMounted, ref, watch } from 'vue'
 import { CalendarClock, Check, LoaderCircle, Pencil, Trash2, X } from 'lucide-vue-next'
 import { failure } from '../lib/api'
+import { kindLabels, type MemoryKind } from '../lib/memories'
 import {
   applyToolProposal,
   getToolProposal,
@@ -16,6 +17,12 @@ const loading = ref(false)
 const pending = ref(false)
 const error = ref('')
 
+const memoryAction = computed(() => {
+  const actions: Record<string, string> = {
+    save_memory: '保存记忆', update_memory: '修改记忆', trash_memory: '忘记这条记忆',
+  }
+  return actions[proposal.value?.tool_name ?? '']
+})
 const title = computed(() => {
   const details = proposal.value?.preview.details ?? {}
   return String(details.block_title ?? details.task_title ?? '此任务')
@@ -50,6 +57,12 @@ const statusLabel = computed(() => {
   return '已过期'
 })
 const changes = computed(() => {
+  if (memoryAction.value) {
+    const details = proposal.value?.preview.details ?? {}
+    if (proposal.value?.tool_name === 'trash_memory') return []
+    const tags = Array.isArray(details.tags) ? details.tags.join(' · ') : ''
+    return [String(details.title ?? ''), kindLabels[details.kind as MemoryKind], tags].filter(Boolean)
+  }
   if (isCreateTask.value) {
     const details = proposal.value?.preview.details ?? {}
     const time = (value: unknown) => String(value).slice(0, 5)
@@ -171,15 +184,16 @@ watch(() => props.proposalId, load)
 </script>
 
 <template>
-  <section class="task-proposal" aria-label="任务修改提案">
+  <section class="task-proposal" :aria-label="memoryAction ? '长期记忆提案' : '任务修改提案'">
     <div v-if="loading && !proposal" class="task-proposal-loading" role="status">
-      <LoaderCircle :size="15" class="spin" /> 读取任务提案
+      <LoaderCircle :size="15" class="spin" /> 读取提案
     </div>
     <template v-else-if="proposal">
       <header>
         <component :is="(isDelete || isPlanDelete) ? Trash2 : ((isCreateTask || isPlan || isPlanCreate || isPlanBatch) ? CalendarClock : (isComplete ? Check : Pencil))" :size="17" aria-hidden="true" />
         <div>
-          <strong>{{ isCreateTask ? `新建任务「${title}」` : (isPlanBatch ? `批量调整 ${batchCount} 个计划块` : (isPlanDelete ? `移除计划块「${title}」` : (isPlanCreate ? `安排计划块「${title}」` : (isPlan ? `调整计划块「${title}」` : `${actionLabel}任务「${title}」`)))) }}</strong>
+          <strong v-if="memoryAction">{{ memoryAction }}</strong>
+          <strong v-else>{{ isCreateTask ? `新建任务「${title}」` : (isPlanBatch ? `批量调整 ${batchCount} 个计划块` : (isPlanDelete ? `移除计划块「${title}」` : (isPlanCreate ? `安排计划块「${title}」` : (isPlan ? `调整计划块「${title}」` : `${actionLabel}任务「${title}」`)))) }}</strong>
           <span>{{ statusLabel }}</span>
         </div>
       </header>
@@ -190,7 +204,8 @@ watch(() => props.proposalId, load)
       <div v-if="proposal.status === 'pending'" class="task-proposal-actions">
         <ElButton type="primary" :loading="pending" @click="apply">
           <Check :size="15" aria-hidden="true" />
-          {{ isCreateTask ? '确认新建' : (isPlanBatch ? '确认批量调整' : (isPlanDelete ? '确认移除' : (isPlanCreate ? '确认安排' : (isPlan ? '确认调整' : (isDelete ? '确认删除' : (isComplete ? '确认完成' : '确认修改')))))) }}
+          <template v-if="memoryAction">确认{{ memoryAction }}</template>
+          <template v-else>{{ isCreateTask ? '确认新建' : (isPlanBatch ? '确认批量调整' : (isPlanDelete ? '确认移除' : (isPlanCreate ? '确认安排' : (isPlan ? '确认调整' : (isDelete ? '确认删除' : (isComplete ? '确认完成' : '确认修改')))))) }}</template>
         </ElButton>
         <ElButton :disabled="pending" @click="reject">
           <X :size="15" aria-hidden="true" /> 拒绝
@@ -203,6 +218,7 @@ watch(() => props.proposalId, load)
 
 <style scoped>
 .task-proposal {
+  overflow-wrap: anywhere;
   padding: 12px;
   border: 1px solid var(--border);
   border-radius: 12px;
@@ -215,6 +231,7 @@ watch(() => props.proposalId, load)
 .task-proposal header strong { font-size: 13px; font-weight: 650; line-height: 1.35; }
 .task-proposal header span { font-size: 11px; color: var(--muted); }
 .task-proposal-summary {
+  white-space: pre-wrap;
   margin: 8px 0 0;
   font-size: 12px;
   line-height: 1.55;

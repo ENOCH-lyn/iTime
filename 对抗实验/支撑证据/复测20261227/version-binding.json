@@ -1,0 +1,19 @@
+{
+  "date": "2026-12-27",
+  "mode": "fixture",
+  "real_model_calls": 0,
+  "commit": "cc4c1f4f1025feff6801005ea7a4bb089be6f129",
+  "tree": "57d92cc787debad59a4b67f8e30b24bb1081d12a",
+  "source_sha256": {
+    "app/main.py": "4f2cf27337d50989a68024d67ffa4e9d2d61d067277f05774a5bdcf9c6aabebb",
+    "app/service.py": "1f15a5f653f09e89492e141f8d5e0531d44aae7c26e3cc4c3dad95728ba59b5d",
+    "app/static/app.js": "1faad282ea3f9ace04c2c7fa0cf330f029e6986c7658f50a20d4bb296617657f",
+    "app/static/index.html": "aa91c50ac9a6f62302b615d2e47361930a4f7893167eb7e14332b576224499a6",
+    "tests/test_audit_export.py": "420cf31d46c37647ecbde6fb7623138371e6fa2debbf478fa2c911647cd3c687",
+    "requirements-app.lock": "23d731321947b8f665ea5fbf3c3cf4021ac188dc03e19a19e8cec927d31c6313"
+  },
+  "observed_master": "ccc3bf4ca8dfaa195f83ce43ecc3eba297140093",
+  "app_tests_lock_diff_to_master": "empty",
+  "python": "3.12.16 | packaged by Anaconda, Inc. | (main, Oct 26 2026, 20:13:05) [MSC v.1942 64 bit (AMD64)]",
+  "note": "Only selected audit tests and independent functional checks executed; not full regression."
+}

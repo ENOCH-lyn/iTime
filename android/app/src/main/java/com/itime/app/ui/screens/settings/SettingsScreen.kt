@@ -63,6 +63,11 @@ fun SettingsScreen(container: AppContainer, syncState: SyncState) {
     var resolving by remember { mutableStateOf<OutboxEntity?>(null) }
     var showZonePicker by remember { mutableStateOf(false) }
     var serverUrlError by remember { mutableStateOf<String?>(null) }
+    var showMemories by remember { mutableStateOf(false) }
+    if (showMemories) {
+        MemoryScreen(container.api) { showMemories = false }
+        return
+    }
 
     Scaffold(
         topBar = {
@@ -98,6 +103,13 @@ fun SettingsScreen(container: AppContainer, syncState: SyncState) {
                     .padding(horizontal = 16.dp),
             ) { Text("退出登录") }
 
+            SectionHeader("个性化")
+            ListItem(
+                headlineContent = { Text("长期记忆") },
+                supportingContent = { Text("学习习惯、生活规律与个人目标") },
+                trailingContent = { Text("管理", color = MaterialTheme.colorScheme.primary) },
+                modifier = Modifier.clickable { showMemories = true },
+            )
             SectionHeader("同步")
             ListItem(
                 headlineContent = { Text(syncPhaseLabel(syncState)) },
@@ -258,8 +270,9 @@ fun SettingsScreen(container: AppContainer, syncState: SyncState) {
                 value = serverUrl,
                 onValueChange = { serverUrl = it },
                 label = { Text("服务器地址") },
-                supportingText = { Text("模拟器用 10.0.2.2:8000，真机用电脑局域网 IP。") },
+                supportingText = { Text("更换服务器前，请先同步并退出账号。") },
                 singleLine = true,
+                readOnly = true,
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 16.dp),
@@ -272,21 +285,6 @@ fun SettingsScreen(container: AppContainer, syncState: SyncState) {
                     modifier = Modifier.padding(horizontal = 16.dp),
                 )
             }
-            TextButton(
-                onClick = {
-                    val normalized = com.itime.app.domain.BaseUrl.normalize(serverUrl)
-                    if (normalized == null) {
-                        serverUrlError = "请输入 http(s)://主机:端口 形式的地址。"
-                        return@TextButton
-                    }
-                    serverUrlError = null
-                    serverUrl = normalized
-                    scope.launch {
-                        container.auth.updateBaseUrl(normalized)
-                    }
-                },
-                modifier = Modifier.padding(horizontal = 8.dp),
-            ) { Text("保存地址") }
 
             SectionHeader("时间")
             ListItem(

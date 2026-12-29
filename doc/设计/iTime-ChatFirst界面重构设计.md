@@ -1,5 +1,7 @@
 # iTime Chat-first 界面重构设计
 
+> 2026-12-28 入口说明：Web 主导航为个性化学习推荐、日历、任务、AI。旧地址 `/plans` 转到 `/calendar`，`/focus`、`/reviews` 转到 `/ai`，`/stats`、`/me` 转到 `/settings`。重定向仅证明入口变更，原业务操作需逐项验证。下文涉及旧页面的流程保留作历史设计，当前用例见[测试方案](../测试/iTime-测试方案与测试用例.md)。
+
 版本：0.1；更新：2026-10-09。状态：已实现并完成 Chromium/真实 Edge 视觉与交互验证。
 
 实际实现以 `web/src/pages/AIPage.vue`、`web/src/pages/SettingsPage.vue`、

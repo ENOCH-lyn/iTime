@@ -675,7 +675,25 @@ class FakeAIHandler(BaseHTTPRequestHandler):
                 self.end_headers()
                 self.wfile.write(encoded)
                 return
-            if "备用切换测试" in user_prompt:
+            if "你是单人大作业规划助手" in user_prompt:
+                parts=[json.dumps({"plan_title":"调研论文","deliverables":[{"deliverable_id":"paper","title":"报告","basis_refs":["goal"]}],
+                  "nodes":[{"node_id":"n1","title":"整理原文","basis_refs":["goal"],"deliverable_refs":["paper"],
+                  "workflow":[{"action":"阅读任务书","done_when":"摘录要求","basis_refs":["goal"]}],"acceptance_criteria":["至少一条引用"]}]} ,ensure_ascii=False)]
+            elif "整理以下学习日志" in user_prompt:
+                parts=[json.dumps({"progress":"第三章第八页","minutes":35,"next_step":"例题二"},ensure_ascii=False)]
+            elif "请为当前学习者推荐一个现在能够执行的学习动作。" in user_prompt:
+                context = json.loads(user_prompt.split("\n", 1)[1])
+                source = context["sources"][0]
+                parts = [json.dumps({
+                    "title": "核对阅读关键词",
+                    "reason": "根据本次目标与资料，先练习定位。",
+                    "steps": ["阅读资料并标记关键词", "写出一组同义替换并核对原文"],
+                    "done_when": "留下一组核对后的对应表达",
+                    "minutes": min(10, context["available_minutes"]),
+                    "source_id": source["source_id"],
+                    "quote": source["excerpt"][:30],
+                }, ensure_ascii=False)]
+            elif "备用切换测试" in user_prompt:
                 parts = ["备用服务已接管并完成回复。"]
             elif "检查记忆上下文" in user_prompt:
                 parts = [
@@ -782,8 +800,30 @@ class FakeAIHandler(BaseHTTPRequestHandler):
                 ensure_ascii=False,
             )
         )
+        message = {"content": content}
+        if user_prompt == "我习惯晚饭后散步半小时" and any(
+            tool.get("function", {}).get("name") == "save_memory"
+            for tool in body.get("tools", [])
+        ):
+            if any(item.get("role") == "tool" for item in body["messages"]):
+                message = {"content": "记忆提案已处理。"}
+            else:
+                message = {
+                    "content": "是否保存这条散步习惯？",
+                    "tool_calls": [{
+                        "id": "memory-preview",
+                        "type": "function",
+                        "function": {
+                            "name": "save_memory",
+                            "arguments": json.dumps({
+                                "title": "饭后散步", "content": user_prompt,
+                                "kind": "preference", "tags": ["生活", "运动"],
+                            }, ensure_ascii=False),
+                        },
+                    }],
+                }
         encoded = json.dumps({
-            "choices": [{"message": {"content": content}}],
+            "choices": [{"message": message}],
             "usage": {
                 "prompt_tokens": 400,
                 "completion_tokens": 120,
@@ -1249,6 +1289,8 @@ async def seed_admins(
 
 
 def main():
+    if sys.platform == "win32":
+        asyncio.set_event_loop_policy(asyncio.WindowsSelectorEventLoopPolicy())
     settings = Settings()
     parsed = make_url(settings.database_url.get_secret_value())
     if settings.environment == "production" or parsed.host not in {"localhost", "127.0.0.1", "::1"}:

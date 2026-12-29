@@ -366,6 +366,33 @@ class ItimeApi(
         ImportConfirmResult.serializer(),
     )
 
+    suspend fun memorySettings(): MemorySettingsDto =
+        get<MemorySettingsEnvelope>("/api/v1/memory-settings").settings
+
+    suspend fun toggleMemory(body: MemorySwitch): MemorySettingsDto =
+        put("/api/v1/memory-settings", body, MemorySettingsEnvelope.serializer()).settings
+
+    suspend fun memories(trashed: Boolean, query: String, kind: String?, cursor: MemoryCursor?) =
+        get<MemoryPage>("/api/v1/memories", mapOf(
+            "lifecycle" to if (trashed) "trashed" else "active",
+            "query" to query.trim().takeIf { it.isNotEmpty() }, "kind" to kind,
+            "before_time" to cursor?.before_time, "before_id" to cursor?.before_id,
+            "limit" to "20",
+        ))
+
+    suspend fun memorySuggestions(): MemorySuggestions = get("/api/v1/memory-suggestions")
+
+    suspend fun writeMemory(id: String?, body: MemoryWrite): MemoryDto =
+        if (id == null) post("/api/v1/memories", body, MemoryEnvelope.serializer()).memory
+        else put("/api/v1/memories/$id", body, MemoryEnvelope.serializer()).memory
+
+    suspend fun moveMemory(item: MemoryDto, restore: Boolean): MemoryDto {
+        val path = "/api/v1/memories/${item.id}"
+        val body = MemoryAction(item.version)
+        return if (restore) post("$path/restore", body, MemoryEnvelope.serializer()).memory
+        else deleteWithBody(path, body, MemoryEnvelope.serializer()).memory
+    }
+
     // ------------------------------------------------------------ plumbing
 
     private suspend fun extractCookie(setCookie: String): String? {

@@ -66,11 +66,16 @@ fun LoginScreen(
             error = "请填写邮箱和密码。"
             return
         }
+        val address = com.itime.app.domain.BaseUrl.normalize(serverUrl)
+        if (address == null || (!com.itime.app.BuildConfig.DEBUG && !address.startsWith("https://"))) {
+            error = "请检查服务器地址，使用完整的 HTTPS 地址。"
+            return
+        }
         scope.launch {
             busy = true
             error = null
-            if (serverUrl.trim() != sessionStore.baseUrl()) {
-                auth.updateBaseUrl(serverUrl.trim())
+            if (address != sessionStore.baseUrl()) {
+                auth.updateBaseUrl(address)
             }
             val result = if (registering) {
                 auth.register(email, password, "iTime Android")
@@ -199,7 +204,7 @@ fun LoginScreen(
                     value = serverUrl,
                     onValueChange = { serverUrl = it },
                     label = { Text("服务器地址") },
-                    supportingText = { Text("模拟器默认 10.0.2.2:8000，真机填电脑局域网地址。") },
+                    supportingText = { Text("本机版请填写电脑启动后显示的手机连接地址。") },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
                 )

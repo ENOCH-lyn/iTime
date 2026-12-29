@@ -297,7 +297,16 @@ async def build_review_snapshot(
             .order_by(ReviewMessage.sequence)
         )
     )
-    memories = await memory_context(session, review.owner_id)
+    prompts = [generation_instruction, review.supplemental_facts or ""]
+    prompts.extend(message.content for message in messages if message.role == "user")
+    for group in ("task_completions", "focus", "difficulties", "planned_blocks"):
+        prompts.extend(
+            str(item.get("title") or item.get("task_title") or item.get("content") or "")[:60]
+            for item in facts[group]["items"][:10]
+        )
+    memories = await memory_context(
+        session, review.owner_id, query="复盘 " + " ".join(prompts)
+    )
     snapshot = ReviewInputSnapshot(
         owner_id=review.owner_id,
         review_session_id=review.id,

@@ -439,11 +439,14 @@ async def load_review_work(
         payload = review_snapshot_payload(snapshot)
         fact_sources, candidate_sources = _allowed_sources(snapshot)
         payload["allowed_fact_source_keys"] = sorted(fact_sources)
-        payload["allowed_memory_source_keys"] = sorted(candidate_sources)
         payload["memory_context"] = await memory_context(
             session,
             claim.owner_id,
             references=memory_references(snapshot.memory_context),
+        )
+        payload["allowed_memory_source_keys"] = sorted(
+            {key for key in candidate_sources if not key.startswith("memory:")}
+            | {f"memory:{item['id']}" for item in payload["memory_context"]}
         )
         messages = review_provider_messages(payload)
         provider = review_provider_config(config)

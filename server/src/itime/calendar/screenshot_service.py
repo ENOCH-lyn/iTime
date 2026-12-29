@@ -439,6 +439,8 @@ def _normalize_screenshot_draft(
     draft: dict,
     context: dict,
     today: date,
+    *,
+    screenshot: bool = True,
 ) -> tuple[dict, list[str]]:
     kind = draft.get("kind")
     term = _screenshot_term(context, today)
@@ -482,7 +484,20 @@ def _normalize_screenshot_draft(
     if recurrence.get("frequency") == "weekly":
         recurrence["count"] = None
         recurrence["until"] = None
-    if recurrence.get("frequency") != "weekly" or recurrence.get("week_numbers"):
+    if recurrence.get("frequency") != "weekly":
+        return draft, warnings
+    weeks = recurrence.get("week_numbers")
+    if weeks:
+        if screenshot and isinstance(weeks, list) and recurrence.get("weekdays"):
+            # The timetable's week list and weekdays define all occurrences.
+            # Let the term-aware recurrence planner compute the first date.
+            draft["start_date"] = None
+            if (
+                recurrence.get("interval") == 2
+                and all(type(week) is int for week in weeks)
+                and len({week % 2 for week in weeks}) == 1
+            ):
+                recurrence["interval"] = 1
         return draft, warnings
     weekdays = recurrence.get("weekdays")
     if not isinstance(weekdays, list) or not weekdays:
@@ -527,6 +542,7 @@ async def apply_ai_import_result(
                 draft,
                 context,
                 now().date(),
+                screenshot=format_name == "screenshot",
             )
             warnings.extend(extra)
         parsed.append(

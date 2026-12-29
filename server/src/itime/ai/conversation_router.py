@@ -331,4 +331,5 @@ async def create_message(
             planning=data.planning,
             import_batch_id=data.import_batch_id,
             image_media_id=data.image_media_id,
+            local_memory_chat=request.app.state.settings.local_memory_chat,
         )

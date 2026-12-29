@@ -1,0 +1,19 @@
+{
+  "source_file": "课程对抗反馈-审计导出修复与复测结果.docx",
+  "source_sha256": "36d0cbfa5db69196fd6506ec1a65cc9a7730e3678a34e57bc3f2d220ca237544",
+  "source_stated_date": "2026-12-23",
+  "source_stated_fix_commit": "cc4c1f4",
+  "source_type": "user-provided counterpart feedback; not our independent test",
+  "claims": {
+    "export_tests_pass": 86,
+    "static_ui_checks_pass": 73,
+    "audit_tests_subset_of_export_tests": 18,
+    "edge_download_rounds": 2,
+    "full_system_regression_run": false
+  },
+  "independent_retest_status": "2026-12-27 core functional scenarios passed; extended requirements not fully covered",
+  "resolved_fix_commit": "cc4c1f4f1025feff6801005ea7a4bb089be6f129",
+  "resolved_fix_tree": "57d92cc787debad59a4b67f8e30b24bb1081d12a",
+  "observed_master": "ccc3bf4ca8dfaa195f83ce43ecc3eba297140093",
+  "note": "Master is later than the stated fix; V002 pins the fix commit, not moving master."
+}

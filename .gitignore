@@ -41,3 +41,11 @@ __pycache__/
 *.egg-info/
 .coverage
 htmlcov/
+
+# Local experiment environments, databases and credentials
+.tmp/
+/output/
+/android/.gradle/
+/android/local.properties
+/android/.kotlin/
+/00 iTime*.lnk

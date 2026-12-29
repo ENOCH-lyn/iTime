@@ -24,8 +24,10 @@ from itime.review.memory_service import (
     update_memory,
     update_memory_settings,
 )
+from itime.review.memory_suggestions import memory_suggestions
 from itime.review.schemas import (
     MemoryCreateInput,
+    MemoryKind,
     MemoryLifecycleInput,
     MemoryProposalActionInput,
     MemorySearchInput,
@@ -252,6 +254,12 @@ async def reject_proposal(
         )
 
 
+@router.get("/memory-suggestions")
+async def get_memory_suggestions(request: Request) -> dict:
+    async with authorized(request) as identity:
+        return await memory_suggestions(identity.session, identity.user.id, now())
+
+
 @router.get("/memory-settings")
 async def get_memory_settings(request: Request) -> dict:
     async with authorized(request) as identity:
@@ -278,6 +286,8 @@ async def save_memory_settings(
 async def get_memories(
     request: Request,
     lifecycle: Literal["active", "trashed"] = "active",
+    query: Annotated[str, Query(max_length=200)] = "",
+    kind: MemoryKind | None = None,
     before_time: datetime | None = None,
     before_id: UUID | None = None,
     limit: Annotated[int, Query(ge=1, le=100)] = 30,
@@ -287,6 +297,8 @@ async def get_memories(
             identity.session,
             identity.user.id,
             lifecycle=lifecycle,
+            query=query,
+            kind=kind,
             before_time=before_time,
             before_id=before_id,
             limit=limit,

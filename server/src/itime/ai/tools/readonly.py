@@ -349,6 +349,10 @@ async def handle_list_memories(
     current_time: datetime,
 ) -> dict:
     payload = ListMemoriesInput.model_validate(args)
+    if payload.filter.lifecycle != "active" or not (
+        await memory_service.memory_settings(session, owner_id)
+    ).enabled:
+        return {"items": [], "next_cursor": None}
     result = await memory_service.list_memories(
         session,
         owner_id,

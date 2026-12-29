@@ -1,0 +1,23 @@
+test_formula_injection_neutralised (test_audit_export.AuditCsvTests.test_formula_injection_neutralised) ... ok
+test_header_only_when_empty (test_audit_export.AuditCsvTests.test_header_only_when_empty) ... ok
+test_numeric_kept_numeric (test_audit_export.AuditCsvTests.test_numeric_kept_numeric) ... ok
+test_quotes_escaped (test_audit_export.AuditCsvTests.test_quotes_escaped) ... ok
+test_1005_csv (test_audit_export.AuditExportApiTests.test_1005_csv) ... ok
+test_csv_export_headers (test_audit_export.AuditExportApiTests.test_csv_export_headers) ... ok
+test_csv_pagination_headers (test_audit_export.AuditExportApiTests.test_csv_pagination_headers) ... ok
+test_export_excludes_its_own_record (test_audit_export.AuditExportApiTests.test_export_excludes_its_own_record) ... ok
+test_export_is_itself_audited (test_audit_export.AuditExportApiTests.test_export_is_itself_audited) ... ok
+test_filters_applied (test_audit_export.AuditExportApiTests.test_filters_applied) ... ok
+test_invalid_format_rejected (test_audit_export.AuditExportApiTests.test_invalid_format_rejected) ... ok
+test_invalid_window_rejected (test_audit_export.AuditExportApiTests.test_invalid_window_rejected) ... ok
+test_json_export_structure (test_audit_export.AuditExportApiTests.test_json_export_structure) ... ok
+test_pagination_reports_total_and_slice (test_audit_export.AuditExportApiTests.test_pagination_reports_total_and_slice) ... ok
+test_three_exports_with_interleaved_audit (test_audit_export.AuditExportApiTests.test_three_exports_with_interleaved_audit) ... ok
+test_unauthenticated_rejected (test_audit_export.AuditExportApiTests.test_unauthenticated_rejected) ... ok
+test_unknown_query_key_rejected (test_audit_export.AuditExportApiTests.test_unknown_query_key_rejected) ... ok
+test_viewer_without_audit_permission (test_audit_export.AuditExportApiTests.test_viewer_without_audit_permission) ... ok
+
+----------------------------------------------------------------------
+Ran 18 tests in 3.725s
+
+OK

@@ -26,7 +26,7 @@ from itime.database import Database
 from tests.conftest import SERVER, LiveServer, isolated_database, psycopg_url
 from tests.quota_helpers import ensure_quota_policy
 from tests.test_calendar_imports import confirm_payload
-from tests.test_calendar_series import create_account
+from tests.test_calendar_series import create_account, create_term_with_periods
 
 pytestmark = pytest.mark.integration
 
@@ -380,6 +380,42 @@ def run_worker_once(database_url: str) -> bool:
             await database.close()
 
     return asyncio.run(execute())
+
+
+def test_screenshot_explicit_weeks_drive_preview_and_confirmed_dates(
+    screenshot_client, screenshot_database_url, vision_upstream, monkeypatch,
+):
+    client = screenshot_client
+    create_account(client, screenshot_database_url)
+    term = create_term_with_periods(client)
+    state, endpoint = vision_upstream
+    state.reset()
+    settings = Settings(database_url=screenshot_database_url, environment="test")
+    publish_config(screenshot_database_url, settings, endpoint)
+    draft = recognized_draft()
+    draft.update(kind="course", term_id=term["id"], start_date="2026-08-31")
+    draft["recurrence"].update(
+        frequency="weekly", interval=2, weekdays=[5], week_numbers=[6, 8],
+    )
+    monkeypatch.setattr(sys.modules[__name__], "recognized_draft", lambda: draft)
+    job = upload_screenshot(client, png_bytes(), operation_id=uuid4()).json()["job"]
+    assert run_worker_once(screenshot_database_url)
+    batch_id = client.get(f"/api/v1/ai/jobs/{job['id']}").json()["output"]["batch_id"]
+    path = f"/api/v1/calendar/imports/{batch_id}"
+    detail = client.get(path).json()
+    course = detail["candidates"][0]
+    assert course["state"] == "valid"
+    assert course["draft"]["start_date"] == "2026-10-09"
+    assert course["draft"]["recurrence"]["week_numbers"] == [6, 8]
+    response = client.post(
+        f"{path}/confirm", json=confirm_payload(detail["batch"], [course]),
+    )
+    assert response.status_code == 200, response.text
+    items = client.get(
+        "/api/v1/calendar/occurrences",
+        params={"start": "2026-10-01", "end": "2026-10-31"},
+    ).json()["items"]
+    assert [item["local_start_date"] for item in items] == ["2026-10-09", "2026-10-23"]
 
 
 def test_real_screenshot_job_creates_candidates_and_confirm_deletes_media(

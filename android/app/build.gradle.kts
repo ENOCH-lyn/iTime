@@ -6,19 +6,31 @@ plugins {
     alias(libs.plugins.ksp)
 }
 
+val homeAddress = providers.gradleProperty("itimeHomeAddress").orNull
+require(homeAddress == null || homeAddress.matches(Regex("""https://[0-9.]+:18766/""")))
+
 android {
     namespace = "com.itime.app"
     compileSdk = 35
     buildToolsVersion = "35.0.0"
 
     defaultConfig {
-        applicationId = "com.itime.app"
+        applicationId = if (homeAddress == null) "com.itime.app" else "com.itime.app.home"
         minSdk = 26
         targetSdk = 35
-        versionCode = 11
-        versionName = "0.1.10"
+        versionCode = 12
+        versionName = if (homeAddress == null) "0.1.11" else "0.1.11-home"
+        val server = homeAddress ?: "https://itime.kipfel.top/"
+        buildConfigField("String", "DEFAULT_SERVER", "\"$server\"")
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables.useSupportLibrary = true
+    }
+
+    if (homeAddress != null) {
+        sourceSets.getByName("release") {
+            manifest.srcFile("src/home/AndroidManifest.xml")
+            res.srcDirs("src/home/res", "../../.local/itime-home/res")
+        }
     }
 
     buildTypes {

@@ -24,6 +24,9 @@ object ProposalFormat {
         "create_timetable_courses" -> "导入课表"
         "create_term" -> "新建学期"
         "update_term" -> "调整学期"
+        "save_memory" -> "保存记忆"
+        "update_memory" -> "修改记忆"
+        "trash_memory" -> "移入记忆回收站"
         else -> "AI 修改建议"
     }
 
@@ -37,6 +40,7 @@ object ProposalFormat {
         }.getOrNull()?.takeIf { it.isNotBlank() && it != "null" }
         text("task_title")?.let { return "任务：$it" }
         text("series_title")?.let { return "日程：$it" }
+        if (proposal.tool_name.endsWith("_memory")) return text("title")
         return null
     }
 

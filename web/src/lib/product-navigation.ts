@@ -5,8 +5,15 @@ export type ProductArea =
   | 'plans'
   | 'reviews'
   | 'me'
+  | 'learning'
 
 export const primaryNavigation = [
+  {
+    key: 'learning',
+    to: '/learning',
+    label: '个性化学习推荐',
+    symbol: 'school',
+  },
   {
     key: 'timetable',
     to: '/calendar',

@@ -25,6 +25,9 @@ from itime.ai.conversation_provider import (
     AgentCourseCreate,
     AgentCourseDelete,
     AgentCourseUpdate,
+    AgentMemory,
+    AgentMemoryTrash,
+    AgentMemoryUpdate,
     AgentOccurrenceBatch,
     AgentOccurrenceException,
     AgentPlanBlockBatch,
@@ -50,6 +53,17 @@ from itime.config import Settings
 from itime.database import Database
 from itime.errors import AppError
 from itime.planning.plan_service import read_plan
+from itime.review.memory_service import (
+    matching_memory,
+    memory_context,
+    memory_detail,
+    memory_references,
+    memory_settings,
+    memory_system_message,
+    search_memory_by_query,
+)
+from itime.review.personalization import OPT_OUT, PRIVATE, explicit_memories, topic_tags
+from itime.review.schemas import MemorySearchInput
 from itime.tasks.models import Task
 
 logger = logging.getLogger(__name__)
@@ -60,6 +74,9 @@ TERM_TOOLS = {
 }
 
 ACTION_TOOLS: dict[str, tuple[str, type]] = {
+    "save_memory": ("save_memory", AgentMemory),
+    "update_memory": ("update_memory", AgentMemoryUpdate),
+    "trash_memory": ("trash_memory", AgentMemoryTrash),
     "propose_itime_task_plan": ("create_task", AgentTaskPlan),
     "propose_itime_task_update": ("update_task", AgentTaskUpdate),
     "propose_itime_task_complete": ("complete_task", AgentTaskComplete),
@@ -72,7 +89,10 @@ ACTION_TOOLS: dict[str, tuple[str, type]] = {
     ),
     "propose_itime_occurrence_batch": (
         "create_calendar_exception_batch",
-        AgentOccurrenceBatch,
+        AgentMemory,
+    AgentMemoryTrash,
+    AgentMemoryUpdate,
+    AgentOccurrenceBatch,
     ),
     "propose_itime_plan_block_update": ("update_plan_block", AgentPlanBlockUpdate),
     "propose_itime_plan_block_create": ("create_plan_block", AgentPlanBlockCreate),
@@ -101,7 +121,7 @@ class AgentState(TypedDict):
     tool_index: int
     turn: int
     final_content: str
-    memory_writes: list[dict]
+    memory_references: list[dict]
     usage: object | None
     provider_request_id: str | None
     http_status: int
@@ -137,7 +157,6 @@ class AgentOutcome:
     usage: object | None
     provider_request_id: str | None
     http_status: int
-    memory_writes: list[dict] = field(default_factory=list)
 
 
 def _database_url(settings: Settings) -> str:
@@ -214,6 +233,28 @@ def _normalize_calls(raw_calls: list[dict], turn: int) -> list[dict]:
     return calls
 
 
+async def _turn_messages(state: AgentState, deps: AgentDependencies) -> list[dict]:
+    # Checkpoints keep only IDs and versions for recall. Re-check on each turn and resume.
+    messages = []
+    references = state.get("memory_references") or []
+    if not references and not any(
+        item.get("name") == "search_memory" for item in state["messages"]
+    ):
+        return state["messages"]
+    async with deps.database.transaction() as session:
+        if references:
+            current = await memory_context(session, deps.owner_id, references=references)
+            if message := memory_system_message(current):
+                messages.append(message)
+        for item in state["messages"]:
+            if item.get("role") == "tool" and item.get("name") == "search_memory":
+                refs = json.loads(item["content"]).get("references", [])
+                entries = await memory_context(session, deps.owner_id, references=refs)
+                item = {**item, "content": json.dumps({"items": entries}, ensure_ascii=False)}
+            messages.append(item)
+    return messages
+
+
 async def _agent_node(state: AgentState, *, deps: AgentDependencies) -> dict:
     remaining = (deps.deadline_at - now()).total_seconds()
     if remaining <= 0:
@@ -226,7 +267,7 @@ async def _agent_node(state: AgentState, *, deps: AgentDependencies) -> dict:
         deps.config,
         deps.settings,
         deps.cipher,
-        messages=state["messages"],
+        messages=await _turn_messages(state, deps),
         context=state["context"],
         timeout_seconds=remaining,
         on_request_started=deps.on_request_started,
@@ -548,12 +589,47 @@ async def _ensure_proposal(
         )
         if existing is not None:
             return existing
+        if tool_name in {"save_memory", "update_memory", "trash_memory"}:
+            if not (await memory_settings(session, deps.owner_id)).enabled:
+                raise ValueError("记忆已暂停，请勿继续读取或写入。")
+            latest = next(
+                (m["content"] for m in reversed(state["messages"]) if m["role"] == "user"), ""
+            )
+            if tool_name != "trash_memory" and (
+                OPT_OUT.search(latest) or PRIVATE.search(latest)
+                or PRIVATE.search(json.dumps(payload, ensure_ascii=False))
+            ):
+                raise ValueError("请勿将这段内容保存为记忆。")
+            if tool_name == "save_memory":
+                if explicit_memories(latest) or await matching_memory(
+                    session, deps.owner_id, payload["content"]
+                ):
+                    raise ValueError("已经记录，无需再次保存。")
+                if not payload["tags"]:
+                    payload["tags"] = topic_tags(payload["content"])[:10]
         details = await _action_details(
             session,
             deps.owner_id,
             tool_name,
             payload,
         )
+        summary = action.assistant_message
+        if tool_name in {"update_memory", "trash_memory"}:
+            previous = await memory_detail(session, deps.owner_id, UUID(payload["memory_id"]))
+            if (
+                previous["lifecycle"] != "active"
+                or previous["version"] != payload["expected_version"]
+            ):
+                raise ValueError("记忆已变更，请重新查找。")
+            details["previous"] = {
+                key: previous[key] for key in ("title", "content", "kind", "tags")
+            }
+            if tool_name == "trash_memory":
+                summary = f"移入记忆回收站（30 天内可恢复）\n{previous['content']}"
+            else:
+                summary = f"原记忆 · {previous['content']}\n改为 · {payload['content']}"
+        if tool_name == "save_memory":
+            summary = f"保存长期记忆 · {payload['content']}"
         return await create_proposal(
             session,
             deps.owner_id,
@@ -562,11 +638,13 @@ async def _ensure_proposal(
             tool_name=tool_name,
             operation_id=operation_id,
             preview={
-                "summary": action.assistant_message,
+                "summary": summary,
                 "details": details,
             },
             payload=payload,
-            expected_version=None,
+            expected_version=(
+                payload.get("expected_version") if tool_name.endswith("_memory") else None
+            ),
             current_time=now(),
         )
 
@@ -629,49 +707,36 @@ async def _execute_tool(
     deps: AgentDependencies,
     state: AgentState,
     call: dict,
-) -> tuple[dict, list[dict]]:
+) -> dict:
     name = call["name"]
     arguments = call["arguments"]
     if name == "get_weather":
-        return (
-            await _live_weather(
-                arguments.get("location") or deps.context.get("weather_location")
-            ),
-            [],
-        )
+        location = arguments.get("location") or deps.context.get("weather_location")
+        return await _live_weather(location)
     if name == "web_search":
-        return (
-            await _live_web_search(
-                str(arguments.get("query") or ""),
-                deps.settings,
-            ),
-            [],
-        )
+        return await _live_web_search(str(arguments.get("query") or ""), deps.settings)
     if name == "list_terms":
-        return await _list_terms(deps), []
-    if name == "save_memory":
-        content = str(arguments.get("content") or "").strip()[:2000]
-        title = str(arguments.get("title") or "").strip()[:120] or content[:120]
-        kind = arguments.get("kind")
-        if len(content) < 4 or kind not in {"context", "constraint"}:
-            return {"error": "invalid memory"}, []
-        return {"saved": True, "title": title}, [
-            {
-                "kind": kind,
-                "title": title,
-                "content": content,
-            }
-        ]
+        return await _list_terms(deps)
+    if name == "search_memory":
+        try:
+            search = MemorySearchInput.model_validate(arguments)
+        except ValidationError:
+            return {"references": []}
+        async with deps.database.transaction() as session:
+            result = await search_memory_by_query(
+                session, deps.owner_id, current_time=now(), **search.model_dump()
+            )
+        return {"references": memory_references(result["items"])}
     if name == "start_itime_timetable_import":
         return {
             "error": (
                 "旧的 OCR 导入已停用。请用 propose_itime_timetable_courses "
                 "一次提交你从图片里读到的全部课程。"
             )
-        }, []
+        }
     if name in WRITE_TOOLS:
-        return await _decide_proposal(deps, state, call, name), []
-    return {"error": f"unknown tool: {name}"}, []
+        return await _decide_proposal(deps, state, call, name)
+    return {"error": f"unknown tool: {name}"}
 
 
 async def _tool_node(state: AgentState, *, deps: AgentDependencies) -> dict:
@@ -684,7 +749,7 @@ async def _tool_node(state: AgentState, *, deps: AgentDependencies) -> dict:
         label = LIVE_TOOL_STEP_LABELS.get(str(call.get("name") or ""), "调用工具")
         if not await deps.on_step(label):
             raise ConversationGenerationSuperseded
-    result, memory_writes = await _execute_tool(deps, state, call)
+    result = await _execute_tool(deps, state, call)
     message = {
         "role": "tool",
         "tool_call_id": call["id"],
@@ -695,8 +760,6 @@ async def _tool_node(state: AgentState, *, deps: AgentDependencies) -> dict:
         "messages": [message],
         "tool_index": index + 1,
     }
-    if memory_writes:
-        update["memory_writes"] = state["memory_writes"] + memory_writes
     return update
 
 
@@ -730,11 +793,6 @@ def _outcome(result: dict, run_id: UUID) -> AgentOutcome:
     usage = result.get("usage")
     provider_request_id = result.get("provider_request_id")
     http_status = result.get("http_status") or 200
-    memory_writes = [
-        item
-        for item in (result.get("memory_writes") or [])
-        if isinstance(item, dict)
-    ]
     if interrupts:
         value = interrupts[0].value if hasattr(interrupts[0], "value") else {}
         if not isinstance(value, dict):
@@ -759,7 +817,6 @@ def _outcome(result: dict, run_id: UUID) -> AgentOutcome:
             usage=usage,
             provider_request_id=provider_request_id,
             http_status=http_status,
-            memory_writes=memory_writes,
         )
     content = (
         result.get("final_content")
@@ -778,7 +835,6 @@ def _outcome(result: dict, run_id: UUID) -> AgentOutcome:
         usage=usage,
         provider_request_id=provider_request_id,
         http_status=http_status,
-        memory_writes=memory_writes,
     )
 
 
@@ -810,6 +866,7 @@ async def start_agent_run(
     claim,
     config: ProviderConfig,
     messages: list[dict],
+    memory_references: list[dict],
     context: dict,
     image_media_id: UUID | None,
     response_message_id: UUID,
@@ -864,7 +921,7 @@ async def start_agent_run(
         "tool_index": 0,
         "turn": 0,
         "final_content": "",
-        "memory_writes": [],
+        "memory_references": memory_references,
         "usage": None,
         "provider_request_id": None,
         "http_status": 200,

@@ -22,6 +22,7 @@ class Settings(BaseSettings):
     )
 
     environment: Literal["development", "test", "production"] = "development"
+    local_memory_chat: bool = False
     database_url: SecretStr
     public_origin: str = "http://localhost:5173"
     allowed_hosts: list[str] = ["localhost", "127.0.0.1", "testserver"]

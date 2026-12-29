@@ -1,0 +1,66 @@
+{
+  "time_utc": "2026-12-16T03:25:17.141Z",
+  "browser": "159.0.4402.55",
+  "automation": "Playwright",
+  "channel": "msedge",
+  "headless": true,
+  "screenshots": [
+    "01-desktop-workbench.png",
+    "02-normal-flow-evidence.png",
+    "03-audit-csv-download.png",
+    "04-viewport-1440.png",
+    "04-viewport-768.png",
+    "04-viewport-390.png"
+  ],
+  "errors": [],
+  "downloads": [
+    {
+      "suggested_filename": "audit.csv",
+      "url": "http://127.0.0.1:8766/api/audit/export?format=csv&action=itime_export_fixture",
+      "status": 200,
+      "export_headers": {
+        "x-export-total": "1005",
+        "x-export-offset": "0",
+        "x-export-returned": "1000",
+        "x-export-limit": "1000",
+        "x-export-truncated": "true"
+      },
+      "data_rows": 1000,
+      "status_before": "",
+      "status_after": "",
+      "metadata_source": "下载后同会话再次 GET 相同 URL，筛选数据为固定 seed action，结果集不受 audit_export 影响",
+      "pagination_controls": [
+        "刷新",
+        "筛选",
+        "重置",
+        "导出 JSON",
+        "导出 CSV"
+      ]
+    }
+  ],
+  "viewports": [
+    {
+      "width": 1440,
+      "height": 1000,
+      "document_width": 1440
+    },
+    {
+      "width": 768,
+      "height": 1024,
+      "document_width": 768
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "document_width": 390
+    }
+  ],
+  "normal_flow": {
+    "visible_alert": "alert-f76fc8d4bde05b8a",
+    "direct_event_ids": [
+      "i1",
+      "i2"
+    ],
+    "dynamic_script_nodes": 0
+  }
+}

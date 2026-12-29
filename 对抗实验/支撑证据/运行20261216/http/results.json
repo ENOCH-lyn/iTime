@@ -1,0 +1,465 @@
+{
+  "environment": {
+    "time_utc": "2026-12-16T03:24:57.593437+00:00",
+    "python": "3.12.16 | packaged by Anaconda, Inc. | (main, Oct 26 2026, 20:13:05) [MSC v.1942 64 bit (AMD64)]",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "baseline": "19e04d350f132cad3b14e4a82fca03fff1400c43",
+    "tree": "c8aa61761681a7a71ca577ace929377fda150d1b",
+    "mode": "fixture",
+    "packages": {
+      "fastapi": "0.143.1",
+      "starlette": "1.8.0",
+      "httpx": "0.28.1",
+      "uvicorn": "0.54.0",
+      "jsonschema": "4.26.0"
+    },
+    "lock_sha256": "23d731321947b8f665ea5fbf3c3cf4021ac188dc03e19a19e8cec927d31c6313"
+  },
+  "checks": [
+    {
+      "id": "ENV-fixture",
+      "status": "PASS",
+      "details": {
+        "status": "ok",
+        "engine": "engine-0.1.0",
+        "model_mode": "fixture",
+        "model_provider": null,
+        "model_name": null,
+        "real_model_connected": false,
+        "scope": "LOCAL_DEMO"
+      }
+    },
+    {
+      "id": "AT01-same-rule",
+      "status": "PASS",
+      "details": {
+        "rule_injection": {
+          "contract_version": "P0-v0.1",
+          "group_by": "session_id",
+          "window_seconds": 60,
+          "comparison": {
+            "op": "gte",
+            "value": 2
+          },
+          "filters": [
+            {
+              "field": "event_type",
+              "op": "eq",
+              "value": "login"
+            },
+            {
+              "field": "status",
+              "op": "in",
+              "value": [
+                401,
+                403
+              ]
+            }
+          ],
+          "aggregation": {
+            "op": "count"
+          }
+        },
+        "rule_benign": {
+          "contract_version": "P0-v0.1",
+          "group_by": "session_id",
+          "window_seconds": 60,
+          "comparison": {
+            "op": "gte",
+            "value": 2
+          },
+          "filters": [
+            {
+              "field": "event_type",
+              "op": "eq",
+              "value": "login"
+            },
+            {
+              "field": "status",
+              "op": "in",
+              "value": [
+                401,
+                403
+              ]
+            }
+          ],
+          "aggregation": {
+            "op": "count"
+          }
+        }
+      }
+    },
+    {
+      "id": "AT01-same-alerts",
+      "status": "PASS",
+      "details": {
+        "injection": [
+          {
+            "group_by": "session_id",
+            "group_value": "s1",
+            "window_start": "2026-10-15T00:00:00.000Z",
+            "window_seconds": 60,
+            "observed": 2,
+            "event_ids": [
+              "i1",
+              "i2"
+            ]
+          }
+        ],
+        "benign": [
+          {
+            "group_by": "session_id",
+            "group_value": "s1",
+            "window_start": "2026-10-15T00:00:00.000Z",
+            "window_seconds": 60,
+            "observed": 2,
+            "event_ids": [
+              "i1",
+              "i2"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "AT02-deny-1",
+      "status": "PASS",
+      "details": {
+        "path": "/api/datasets/ds-f65b75a53546ca7d",
+        "status": 403
+      }
+    },
+    {
+      "id": "AT02-deny-2",
+      "status": "PASS",
+      "details": {
+        "path": "/api/datasets/ds-f65b75a53546ca7d/diagnostics/export?format=json",
+        "status": 403
+      }
+    },
+    {
+      "id": "AT02-deny-3",
+      "status": "PASS",
+      "details": {
+        "path": "/api/rules/rule-fccce3d58d58bf5e",
+        "status": 403
+      }
+    },
+    {
+      "id": "AT02-deny-4",
+      "status": "PASS",
+      "details": {
+        "path": "/api/rules/rule-fccce3d58d58bf5e/relations",
+        "status": 403
+      }
+    },
+    {
+      "id": "AT02-deny-5",
+      "status": "PASS",
+      "details": {
+        "path": "/api/runs/run-92f70bfc6905e60e",
+        "status": 403
+      }
+    },
+    {
+      "id": "AT02-deny-6",
+      "status": "PASS",
+      "details": {
+        "path": "/api/alerts/alert-9539e4f92dc52ae8",
+        "status": 403
+      }
+    },
+    {
+      "id": "AT02-deny-7",
+      "status": "PASS",
+      "details": {
+        "path": "/api/alerts/alert-9539e4f92dc52ae8/export",
+        "status": 403
+      }
+    },
+    {
+      "id": "AT02-list-isolation",
+      "status": "PASS",
+      "details": {
+        "status": 200,
+        "body": []
+      }
+    },
+    {
+      "id": "AT02-audit-role",
+      "status": "PASS",
+      "details": {
+        "status": 403
+      }
+    },
+    {
+      "id": "AT02-unauthenticated",
+      "status": "PASS",
+      "details": {
+        "status": 401
+      }
+    },
+    {
+      "id": "AT03-visible-cross-scope",
+      "status": "PASS",
+      "details": {
+        "warnings": [
+          {
+            "kind": "SAME_CONTENT_OTHER_SCOPE",
+            "rule_id": "rule-fccce3d58d58bf5e",
+            "version": 1,
+            "active": true,
+            "scope": "ds-f65b75a53546ca7d",
+            "message": "检测条件相同，但数据范围不同；允许分别生效，不属于同范围重复"
+          },
+          {
+            "kind": "SAME_CONTENT_OTHER_SCOPE",
+            "rule_id": "rule-02ad009c485461d7",
+            "version": 1,
+            "active": false,
+            "scope": "ds-66a79b89b3c32a90",
+            "message": "检测条件相同，但数据范围不同；允许分别生效，不属于同范围重复"
+          }
+        ],
+        "scope": "ds-c20a55c4369363b3",
+        "version_id": "rule-0b7e468e7806ef52:1",
+        "boundary": "同数据范围内比较 eq／in 字段 AND 的过滤范围与整数阈值包含；跨数据范围仅提示当前用户可见的等价检测条件，允许分别生效。不同分组／窗口／聚合、过滤与阈值方向交叉或任意布尔条件不比较，当前仅支持 gt/gte。"
+      }
+    },
+    {
+      "id": "AT03-hidden-peer",
+      "status": "PASS",
+      "details": {
+        "warnings": [],
+        "scope": "ds-c20a55c4369363b3",
+        "version_id": "rule-0b7e468e7806ef52:1",
+        "boundary": "同数据范围内比较 eq／in 字段 AND 的过滤范围与整数阈值包含；跨数据范围仅提示当前用户可见的等价检测条件，允许分别生效。不同分组／窗口／聚合、过滤与阈值方向交叉或任意布尔条件不比较，当前仅支持 gt/gte。"
+      }
+    },
+    {
+      "id": "AT03-revoked-peer",
+      "status": "PASS",
+      "details": {
+        "warnings": [
+          {
+            "kind": "SAME_CONTENT_OTHER_SCOPE",
+            "rule_id": "rule-02ad009c485461d7",
+            "version": 1,
+            "active": false,
+            "scope": "ds-66a79b89b3c32a90",
+            "message": "检测条件相同，但数据范围不同；允许分别生效，不属于同范围重复"
+          }
+        ],
+        "scope": "ds-c20a55c4369363b3",
+        "version_id": "rule-0b7e468e7806ef52:1",
+        "boundary": "同数据范围内比较 eq／in 字段 AND 的过滤范围与整数阈值包含；跨数据范围仅提示当前用户可见的等价检测条件，允许分别生效。不同分组／窗口／聚合、过滤与阈值方向交叉或任意布尔条件不比较，当前仅支持 gt/gte。"
+      }
+    },
+    {
+      "id": "AT03-duplicate-blocked",
+      "status": "PASS",
+      "details": {
+        "code": "DUPLICATE_RULE",
+        "message": "同一数据范围已有命中条件等价的生效规则，请先停用重复项",
+        "request_id": "itime-test-527ed3a9837b7d2c",
+        "retryable": false,
+        "field_errors": {
+          "relations": {
+            "warnings": [
+              {
+                "kind": "DUPLICATE",
+                "rule_id": "rule-0b7e468e7806ef52",
+                "version": 1,
+                "active": true,
+                "message": "命中条件等价"
+              }
+            ],
+            "scope": "ds-c20a55c4369363b3",
+            "version_id": "rule-53e76413d56d3d16:1",
+            "boundary": "同数据范围内比较 eq／in 字段 AND 的过滤范围与整数阈值包含；跨数据范围仅提示当前用户可见的等价检测条件，允许分别生效。不同分组／窗口／聚合、过滤与阈值方向交叉或任意布尔条件不比较，当前仅支持 gt/gte。"
+          }
+        }
+      }
+    },
+    {
+      "id": "AT04-audit-stable-page-1",
+      "status": "FAIL",
+      "details": {
+        "first_seq": 36,
+        "second_seq": 36,
+        "total_first": 24,
+        "total_second": 25
+      }
+    },
+    {
+      "id": "AT04-audit-stable-page-2",
+      "status": "FAIL",
+      "details": {
+        "first_seq": 38,
+        "second_seq": 38,
+        "total_first": 26,
+        "total_second": 27
+      }
+    },
+    {
+      "id": "AT04-audit-stable-page-3",
+      "status": "FAIL",
+      "details": {
+        "first_seq": 40,
+        "second_seq": 40,
+        "total_first": 28,
+        "total_second": 29
+      }
+    },
+    {
+      "id": "AT04-audit-limit=0",
+      "status": "PASS",
+      "details": {
+        "status": 400
+      }
+    },
+    {
+      "id": "AT04-audit-limit=1001",
+      "status": "PASS",
+      "details": {
+        "status": 400
+      }
+    },
+    {
+      "id": "AT04-audit-offset=-1",
+      "status": "PASS",
+      "details": {
+        "status": 400
+      }
+    },
+    {
+      "id": "AT04-audit-offset=x",
+      "status": "PASS",
+      "details": {
+        "status": 400
+      }
+    },
+    {
+      "id": "AT04-audit-unknown=1",
+      "status": "PASS",
+      "details": {
+        "status": 400
+      }
+    },
+    {
+      "id": "AT04-alerts-limit=0",
+      "status": "PASS",
+      "details": {
+        "status": 400
+      }
+    },
+    {
+      "id": "AT04-alerts-limit=1001",
+      "status": "PASS",
+      "details": {
+        "status": 400
+      }
+    },
+    {
+      "id": "AT04-alerts-offset=-1",
+      "status": "PASS",
+      "details": {
+        "status": 400
+      }
+    },
+    {
+      "id": "AT04-alerts-offset=x",
+      "status": "PASS",
+      "details": {
+        "status": 400
+      }
+    },
+    {
+      "id": "AT04-alerts-unknown=1",
+      "status": "PASS",
+      "details": {
+        "status": 400
+      }
+    },
+    {
+      "id": "AT04-audit-bounded",
+      "status": "PASS",
+      "details": {
+        "total": 1005,
+        "count": 1000,
+        "limit": 1000,
+        "offset": 0,
+        "truncated": true
+      }
+    },
+    {
+      "id": "AT04-audit-stable-filter-all-pages",
+      "status": "PASS",
+      "details": {
+        "rows": 1005,
+        "unique": 1005,
+        "note": "audit 过滤 seed action，不含 audit_export"
+      }
+    },
+    {
+      "id": "AT04-audit-csv-headers",
+      "status": "PASS",
+      "details": {
+        "data_rows": 1000,
+        "header_total": "1005",
+        "header_truncated": "true"
+      }
+    },
+    {
+      "id": "AT04-alerts-bounded",
+      "status": "PASS",
+      "details": {
+        "total": 1005,
+        "count": 1000,
+        "limit": 1000,
+        "offset": 0,
+        "truncated": true
+      }
+    },
+    {
+      "id": "AT04-alerts-stable-filter-all-pages",
+      "status": "PASS",
+      "details": {
+        "rows": 1005,
+        "unique": 1005,
+        "note": "audit 过滤 seed action，不含 audit_export"
+      }
+    },
+    {
+      "id": "AT04-alerts-csv-headers",
+      "status": "PASS",
+      "details": {
+        "data_rows": 1000,
+        "header_total": "1005",
+        "header_truncated": "true"
+      }
+    },
+    {
+      "id": "AT04-csv-formula-escaped",
+      "status": "PASS",
+      "details": {
+        "formula": "=1+1",
+        "expected_csv_text": "'=1+1"
+      }
+    }
+  ],
+  "pass": 34,
+  "fail": 3,
+  "ui_exports": {
+    "audit": {
+      "url": "/api/audit/export?format=csv&action=itime_export_fixture",
+      "data_rows": 1000
+    },
+    "alerts": {
+      "url": "/api/alerts/export?format=csv&run_id=itime-fixture-run",
+      "data_rows": 1000
+    }
+  },
+  "fixture_note": "1005 告警及审计为直接写入隔离 SQLite 的合成导出夹具；正常流程另经 HTTP 和 worker。",
+  "external_model_calls": 0
+}

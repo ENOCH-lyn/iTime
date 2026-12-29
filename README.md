@@ -30,6 +30,14 @@ iTime 把「任务 / 课表与日历 / AI 对话 / 执行记录 / 复盘与长�
 
 ## 功能特性
 
+### 个性化学习推荐
+
+导航栏点击“个性化学习推荐”，添加课程及目标，上传现有资料后选择时间与精力，点击“推荐下一步”。推荐包含具体操作、完成标准及原文依据。可直接开始计时，结束后选择完成、部分完成或卡住，反馈用于下一次推荐。
+
+本机已安装版双击根目录的「01 一键启动 iTime.cmd」，参见 [本机使用说明](05%20使用说明.html)。从源码安装请按下文部署，私有运行环境不随 Git 分发。
+
+Web 端提供从课表选课、独立日志、资料检索、学习推荐、项目依赖图及待办转换。学习内核和规划器随 iTime 安装，无需另开 Pxplore。原生 Android 暂无这些页面。详见[用户说明](user_readme.md)、[设计说明](doc/设计/iTime-个性化学习推荐.md)及[来源说明](THIRD_PARTY_NOTICES.md)。
+
 ### 任务与日程
 
 - 统一任务：标题、描述、项目、标签、优先级、预估耗时、截止时间与重复规则；步骤顺序执行，不引入任务依赖。
@@ -62,12 +70,12 @@ iTime 把「任务 / 课表与日历 / AI 对话 / 执行记录 / 复盘与长�
 
 ## 技术栈
 
-| 层 | 选型 |
-| --- | --- |
-| 服务端 | Python 3.13、FastAPI、SQLAlchemy 2（async）、Alembic、PostgreSQL、psycopg 3、LangGraph 持久化 Agent |
-| Web | Vue 3.5、TypeScript 5.9、Vite 7、Vue Router 4、Element Plus 2、markdown-it + DOMPurify、Playwright |
+| 层       | 选型                                                                                                                            |
+| ------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| 服务端     | Python 3.13、FastAPI、SQLAlchemy 2（async）、Alembic、PostgreSQL、psycopg 3、LangGraph 持久化 Agent                                      |
+| Web     | Vue 3.5、TypeScript 5.9、Vite 7、Vue Router 4、Element Plus 2、markdown-it + DOMPurify、Playwright                                  |
 | Android | Kotlin 2.0、Jetpack Compose（Material 3）、Navigation Compose、Room 2.6 + KSP、OkHttp 4、kotlinx.serialization、DataStore、WorkManager |
-| 基础设施 | Docker Compose（PostgreSQL + Mailpit）、uv、pnpm |
+| 基础设施    | Docker Compose（PostgreSQL + Mailpit）、uv、pnpm                                                                                  |
 
 ## 仓库结构
 
@@ -101,6 +109,8 @@ iTime/
 - Node.js 24 与 pnpm 11
 - Docker Compose（本地 PostgreSQL + Mailpit）
 - 构建 Android 需要 JDK 17、Android SDK（platform 35、build-tools 35.0.0），可选 Android 模拟器
+- 一键启动在output文件夹
+
 
 ### 1. 启动依赖与服务端
 

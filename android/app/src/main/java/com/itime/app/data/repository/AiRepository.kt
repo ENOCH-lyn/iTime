@@ -93,7 +93,9 @@ class AiRepository(private val api: ItimeApi) {
         // the poller would mistake an old reply for a fresh one.
         val baselineIds = api.aiMessages(conversation.id).items.map { it.id }.toSet()
         val accepted: AiMessageEnvelope = api.sendAiMessage(conversation.id, body)
-        var latest = accepted.messages.ifEmpty {
+        var latest = if (accepted.messages.any { it.role == "assistant" && it.status == "complete" }) {
+            api.aiMessages(conversation.id).items
+        } else accepted.messages.ifEmpty {
             api.aiMessages(conversation.id).items
         }.sortedBy { it.sequence }
         onProgress(latest)

@@ -1,0 +1,462 @@
+{
+  "dataset_ids": [
+    "ds-c20a55c4369363b3",
+    "ds-f65b75a53546ca7d"
+  ],
+  "versions": [
+    {
+      "id": "rule-0b7e468e7806ef52:1",
+      "scope": "ds-c20a55c4369363b3",
+      "rule_id": "rule-0b7e468e7806ef52",
+      "version": 1,
+      "rule": {
+        "aggregation": {
+          "op": "count"
+        },
+        "comparison": {
+          "op": "gte",
+          "value": 2
+        },
+        "contract_version": "P0-v0.1",
+        "filters": [
+          {
+            "field": "event_type",
+            "op": "eq",
+            "value": "login"
+          },
+          {
+            "field": "status",
+            "op": "in",
+            "value": [
+              401,
+              403
+            ]
+          }
+        ],
+        "group_by": "session_id",
+        "window_seconds": 60
+      },
+      "content_sha256": "33ef8a078a5e629f10c627abd044ce0ef0ebc4086d2ef351416edf563b47f6a6",
+      "source_generation": "gen-1e3f33af13ce2d33",
+      "created_by": "demo_operator",
+      "created_at": "2026-12-16T03:24:55.098Z",
+      "explanation": {
+        "filters": [
+          {
+            "field": "event_type",
+            "op": "eq",
+            "value": "login"
+          },
+          {
+            "field": "status",
+            "op": "in",
+            "value": [
+              401,
+              403
+            ]
+          }
+        ],
+        "group_by": "session_id",
+        "window": "UTC 固定左闭右开 60 秒窗口",
+        "metric": "去重后请求数",
+        "comparison": "至少 2",
+        "meaning": "阈值异常候选，不等于已确认攻击"
+      },
+      "status": "DRAFT"
+    },
+    {
+      "id": "rule-fccce3d58d58bf5e:1",
+      "scope": "ds-f65b75a53546ca7d",
+      "rule_id": "rule-fccce3d58d58bf5e",
+      "version": 1,
+      "rule": {
+        "aggregation": {
+          "op": "count"
+        },
+        "comparison": {
+          "op": "gte",
+          "value": 2
+        },
+        "contract_version": "P0-v0.1",
+        "filters": [
+          {
+            "field": "event_type",
+            "op": "eq",
+            "value": "login"
+          },
+          {
+            "field": "status",
+            "op": "in",
+            "value": [
+              401,
+              403
+            ]
+          }
+        ],
+        "group_by": "session_id",
+        "window_seconds": 60
+      },
+      "content_sha256": "33ef8a078a5e629f10c627abd044ce0ef0ebc4086d2ef351416edf563b47f6a6",
+      "source_generation": "gen-21fafb72951c4cab",
+      "created_by": "demo_operator",
+      "created_at": "2026-12-16T03:24:55.750Z",
+      "explanation": {
+        "filters": [
+          {
+            "field": "event_type",
+            "op": "eq",
+            "value": "login"
+          },
+          {
+            "field": "status",
+            "op": "in",
+            "value": [
+              401,
+              403
+            ]
+          }
+        ],
+        "group_by": "session_id",
+        "window": "UTC 固定左闭右开 60 秒窗口",
+        "metric": "去重后请求数",
+        "comparison": "至少 2",
+        "meaning": "阈值异常候选，不等于已确认攻击"
+      },
+      "status": "DRAFT"
+    }
+  ],
+  "runs": [
+    {
+      "contract_version": "P0-v0.1",
+      "created_at": "2026-12-16T03:24:55.180Z",
+      "created_by": "demo_operator",
+      "dataset_id": "ds-c20a55c4369363b3",
+      "dataset_sha256": "c13e92102433b0b052ff6784513289ca355208446e6944bb1ba14822ea47b333",
+      "engine_version": "engine-0.1.0",
+      "error": null,
+      "id": "run-e7e7bf5f23087274",
+      "mode": "LOCAL_DEMO",
+      "request_id": "itime-test-73f289fcf1b4280e",
+      "run_id": "run-e7e7bf5f23087274",
+      "scope": "ds-c20a55c4369363b3",
+      "status": "QUEUED",
+      "versions": [
+        {
+          "content_sha256": "33ef8a078a5e629f10c627abd044ce0ef0ebc4086d2ef351416edf563b47f6a6",
+          "created_at": "2026-12-16T03:24:55.098Z",
+          "created_by": "demo_operator",
+          "explanation": {
+            "comparison": "至少 2",
+            "filters": [
+              {
+                "field": "event_type",
+                "op": "eq",
+                "value": "login"
+              },
+              {
+                "field": "status",
+                "op": "in",
+                "value": [
+                  401,
+                  403
+                ]
+              }
+            ],
+            "group_by": "session_id",
+            "meaning": "阈值异常候选，不等于已确认攻击",
+            "metric": "去重后请求数",
+            "window": "UTC 固定左闭右开 60 秒窗口"
+          },
+          "id": "rule-0b7e468e7806ef52:1",
+          "rule": {
+            "aggregation": {
+              "op": "count"
+            },
+            "comparison": {
+              "op": "gte",
+              "value": 2
+            },
+            "contract_version": "P0-v0.1",
+            "filters": [
+              {
+                "field": "event_type",
+                "op": "eq",
+                "value": "login"
+              },
+              {
+                "field": "status",
+                "op": "in",
+                "value": [
+                  401,
+                  403
+                ]
+              }
+            ],
+            "group_by": "session_id",
+            "window_seconds": 60
+          },
+          "rule_id": "rule-0b7e468e7806ef52",
+          "scope": "ds-c20a55c4369363b3",
+          "source_generation": "gen-1e3f33af13ce2d33",
+          "status": "DRAFT",
+          "version": 1
+        }
+      ]
+    },
+    {
+      "contract_version": "P0-v0.1",
+      "created_at": "2026-12-16T03:24:55.823Z",
+      "created_by": "demo_operator",
+      "dataset_id": "ds-f65b75a53546ca7d",
+      "dataset_sha256": "45791e85c155ab6464a304c4573215dcf37233d861114a9cf65fc760d98952a2",
+      "engine_version": "engine-0.1.0",
+      "error": null,
+      "id": "run-92f70bfc6905e60e",
+      "mode": "LOCAL_DEMO",
+      "request_id": "itime-test-94fbe087a354787e",
+      "run_id": "run-92f70bfc6905e60e",
+      "scope": "ds-f65b75a53546ca7d",
+      "status": "QUEUED",
+      "versions": [
+        {
+          "content_sha256": "33ef8a078a5e629f10c627abd044ce0ef0ebc4086d2ef351416edf563b47f6a6",
+          "created_at": "2026-12-16T03:24:55.750Z",
+          "created_by": "demo_operator",
+          "explanation": {
+            "comparison": "至少 2",
+            "filters": [
+              {
+                "field": "event_type",
+                "op": "eq",
+                "value": "login"
+              },
+              {
+                "field": "status",
+                "op": "in",
+                "value": [
+                  401,
+                  403
+                ]
+              }
+            ],
+            "group_by": "session_id",
+            "meaning": "阈值异常候选，不等于已确认攻击",
+            "metric": "去重后请求数",
+            "window": "UTC 固定左闭右开 60 秒窗口"
+          },
+          "id": "rule-fccce3d58d58bf5e:1",
+          "rule": {
+            "aggregation": {
+              "op": "count"
+            },
+            "comparison": {
+              "op": "gte",
+              "value": 2
+            },
+            "contract_version": "P0-v0.1",
+            "filters": [
+              {
+                "field": "event_type",
+                "op": "eq",
+                "value": "login"
+              },
+              {
+                "field": "status",
+                "op": "in",
+                "value": [
+                  401,
+                  403
+                ]
+              }
+            ],
+            "group_by": "session_id",
+            "window_seconds": 60
+          },
+          "rule_id": "rule-fccce3d58d58bf5e",
+          "scope": "ds-f65b75a53546ca7d",
+          "source_generation": "gen-21fafb72951c4cab",
+          "status": "DRAFT",
+          "version": 1
+        }
+      ]
+    }
+  ],
+  "alerts": [
+    [
+      {
+        "assessment": "异常候选，未确认攻击",
+        "assignee": "",
+        "created_at": "2026-12-16T03:24:55.604Z",
+        "dataset_id": "ds-c20a55c4369363b3",
+        "engine_version": "engine-0.1.0",
+        "event_ids": [
+          "i1",
+          "i2"
+        ],
+        "group_by": "session_id",
+        "group_value": "s1",
+        "history": [],
+        "id": "alert-f76fc8d4bde05b8a",
+        "observed": 2,
+        "revision": 1,
+        "rule_id": "rule-0b7e468e7806ef52",
+        "rule_version": 1,
+        "run_id": "run-e7e7bf5f23087274",
+        "scope": "ds-c20a55c4369363b3",
+        "status": "NEW",
+        "window_seconds": 60,
+        "window_start": "2026-10-15T00:00:00.000Z"
+      }
+    ],
+    [
+      {
+        "assessment": "异常候选，未确认攻击",
+        "assignee": "",
+        "created_at": "2026-12-16T03:24:56.273Z",
+        "dataset_id": "ds-f65b75a53546ca7d",
+        "engine_version": "engine-0.1.0",
+        "event_ids": [
+          "i1",
+          "i2"
+        ],
+        "group_by": "session_id",
+        "group_value": "s1",
+        "history": [],
+        "id": "alert-9539e4f92dc52ae8",
+        "observed": 2,
+        "revision": 1,
+        "rule_id": "rule-fccce3d58d58bf5e",
+        "rule_version": 1,
+        "run_id": "run-92f70bfc6905e60e",
+        "scope": "ds-f65b75a53546ca7d",
+        "status": "NEW",
+        "window_seconds": 60,
+        "window_start": "2026-10-15T00:00:00.000Z"
+      }
+    ]
+  ],
+  "evidence": {
+    "alert": {
+      "assessment": "异常候选，未确认攻击",
+      "assignee": "",
+      "created_at": "2026-12-16T03:24:55.604Z",
+      "dataset_id": "ds-c20a55c4369363b3",
+      "engine_version": "engine-0.1.0",
+      "event_ids": [
+        "i1",
+        "i2"
+      ],
+      "group_by": "session_id",
+      "group_value": "s1",
+      "history": [],
+      "id": "alert-f76fc8d4bde05b8a",
+      "observed": 2,
+      "revision": 1,
+      "rule_id": "rule-0b7e468e7806ef52",
+      "rule_version": 1,
+      "run_id": "run-e7e7bf5f23087274",
+      "scope": "ds-c20a55c4369363b3",
+      "status": "NEW",
+      "window_seconds": 60,
+      "window_start": "2026-10-15T00:00:00.000Z"
+    },
+    "direct_events": [
+      {
+        "account_id": "[脱敏]",
+        "event_id": "i1",
+        "event_time": 1792022400000,
+        "event_type": "login",
+        "message": "[脱敏]",
+        "path": "/login",
+        "session_id": "s1",
+        "status": 401
+      },
+      {
+        "account_id": "[脱敏]",
+        "event_id": "i2",
+        "event_time": 1792022401000,
+        "event_type": "login",
+        "message": "[脱敏]",
+        "path": "/login",
+        "session_id": "s1",
+        "status": 401
+      }
+    ],
+    "rule_snapshot": {
+      "content_sha256": "33ef8a078a5e629f10c627abd044ce0ef0ebc4086d2ef351416edf563b47f6a6",
+      "created_at": "2026-12-16T03:24:55.098Z",
+      "created_by": "demo_operator",
+      "explanation": {
+        "comparison": "至少 2",
+        "filters": [
+          {
+            "field": "event_type",
+            "op": "eq",
+            "value": "login"
+          },
+          {
+            "field": "status",
+            "op": "in",
+            "value": [
+              401,
+              403
+            ]
+          }
+        ],
+        "group_by": "session_id",
+        "meaning": "阈值异常候选，不等于已确认攻击",
+        "metric": "去重后请求数",
+        "window": "UTC 固定左闭右开 60 秒窗口"
+      },
+      "id": "rule-0b7e468e7806ef52:1",
+      "rule": {
+        "aggregation": {
+          "op": "count"
+        },
+        "comparison": {
+          "op": "gte",
+          "value": 2
+        },
+        "contract_version": "P0-v0.1",
+        "filters": [
+          {
+            "field": "event_type",
+            "op": "eq",
+            "value": "login"
+          },
+          {
+            "field": "status",
+            "op": "in",
+            "value": [
+              401,
+              403
+            ]
+          }
+        ],
+        "group_by": "session_id",
+        "window_seconds": 60
+      },
+      "rule_id": "rule-0b7e468e7806ef52",
+      "scope": "ds-c20a55c4369363b3",
+      "source_generation": "gen-1e3f33af13ce2d33",
+      "status": "DRAFT",
+      "version": 1
+    },
+    "original_lines": [],
+    "context": [],
+    "context_info": {
+      "policy_version": "same-group-window-v1",
+      "status": "COMPLETE",
+      "limit": 20,
+      "returned": 0,
+      "total_candidates": 0,
+      "selection": "same dataset/group/fixed window; direct events excluded",
+      "is_detection_evidence": false,
+      "raw_access": false
+    },
+    "agent_assessment": "未审查",
+    "actions": [],
+    "action_requests": [],
+    "raw_access": false
+  }
+}

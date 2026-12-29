@@ -670,7 +670,7 @@ async function send() {
       ...messages.value,
       ...result.messages.filter(message => !known.has(message.id)),
     ]
-    lastEventSequence = result.job.last_event_sequence
+    lastEventSequence = result.job?.last_event_sequence ?? 0
     eventGeneration = 0
     connectEvents()
     await scrollToLatest(true)

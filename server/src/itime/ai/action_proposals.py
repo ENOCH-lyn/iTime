@@ -52,6 +52,14 @@ from itime.planning.schemas import (
     ManualUnscheduledItemInput,
 )
 from itime.public_links.service import stop_public_link_fetches_for_task
+from itime.review.memory_service import (
+    memory_detail,
+    memory_settings,
+    save_ai_tool_memory,
+    trash_memory,
+    update_memory,
+)
+from itime.review.schemas import MemoryFields, MemoryLifecycleInput, MemoryUpdateInput
 from itime.tasks.lifecycle_service import expire_task_operation_responses
 from itime.tasks.models import Task, TaskOccurrenceState, TaskSchedule
 from itime.tasks.progress_service import complete_task
@@ -450,6 +458,48 @@ async def apply_proposal(
             details={"current_version": proposal.version},
         )
     payload = proposal.payload
+    if proposal.tool_name in {"save_memory", "update_memory", "trash_memory"}:
+        if not (await memory_settings(session, owner_id, lock=True)).enabled:
+            raise AppError("memory_paused", "长期记忆已暂停，请先恢复使用或拒绝提案。", status=409)
+        operation_id = _proposal_operation_uuid(proposal)
+        try:
+            if proposal.tool_name == "save_memory":
+                fields = MemoryFields(
+                    kind=payload["kind"], title=payload["title"], content=payload["content"],
+                    tags=payload.get("tags") or [],
+                )
+                memory = await save_ai_tool_memory(
+                    session, owner_id, conversation_id=proposal.conversation_id,
+                    current_time=current_time, **fields.model_dump(),
+                )
+            else:
+                memory_id = UUID(str(payload["memory_id"]))
+                version = proposal.expected_version or payload["expected_version"]
+                if proposal.tool_name == "trash_memory":
+                    result = await trash_memory(
+                        session, owner_id, memory_id,
+                        MemoryLifecycleInput(operation_id=operation_id, expected_version=version),
+                        current_time=current_time,
+                    )
+                else:
+                    previous = await memory_detail(session, owner_id, memory_id)
+                    replacement = {
+                        field: payload[field] if payload.get(field) is not None else previous[field]
+                        for field in MemoryFields.model_fields
+                    }
+                    result = await update_memory(
+                        session, owner_id, memory_id,
+                        MemoryUpdateInput(
+                            operation_id=operation_id, expected_version=version, **replacement,
+                        ),
+                        current_time=current_time,
+                    )
+                memory = result["memory"]
+        except (KeyError, ValueError) as exc:
+            raise AppError("memory_invalid", "记忆提案无效，请重新生成。", status=422) from exc
+        _mark_applied(proposal, current_time, UUID(str(memory["id"])), memory["version"])
+        await session.flush()
+        return {"proposal": proposal_result(proposal), "memory": memory}
     if proposal.tool_name in {"create_term", "update_term"}:
         if proposal.tool_name == "create_term":
             start = date.fromisoformat(str(payload["start_date"]))

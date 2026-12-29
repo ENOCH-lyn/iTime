@@ -3,6 +3,7 @@ import { computed, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { ExternalLink, LogOut } from 'lucide-vue-next'
 import AIUsageBar from '../components/AIUsageBar.vue'
+import MemorySettingsPanel from '../components/MemorySettingsPanel.vue'
 import PasswordSettings from '../components/PasswordSettings.vue'
 import StatusMessage from '../components/StatusMessage.vue'
 import AppShell from '../shell/AppShell.vue'
@@ -117,6 +118,13 @@ onMounted(async () => {
           <h2 id="st-usage-title" class="st-heading">AI 用量</h2>
           <div class="st-card st-usage">
             <AIUsageBar />
+          </div>
+        </section>
+
+        <section id="memories" class="st-section" aria-labelledby="st-memory-title">
+          <h2 id="st-memory-title" class="st-heading">长期记忆</h2>
+          <div class="st-card">
+            <MemorySettingsPanel :key="identity.user.id" />
           </div>
         </section>
 

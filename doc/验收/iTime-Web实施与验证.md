@@ -3610,3 +3610,184 @@ function tools 与长期记忆（ADR-014），S3 阶段再承载日历分钟精�
 - 档案：`doc/档案/实施细目/`
 
 未执行或限制：服务端 pytest、Web 构建/Playwright、Android 单测、性能与恢复演练未在本机执行，本次不把这些项目写成通过。计划内容按原档案压缩，未新增产品能力；后续代码改动仍需运行对应 `verify` 子命令并追加日志。
+
+## M6-PM：学习与生活记忆增强
+
+- 日期：2026-12-17
+- 版本为 `1cf8bd8` 工作区增量，原合并尚未完成。
+- 环境为 Windows、Python 3.13、隔离 PostgreSQL 17、Chrome 和本地测试上游，使用真实 HTTP、AI worker 和数据库事务。
+- 对话中明确要求记住的内容按事实拆分并去重。AI 提出的新增、修改和遗忘操作经过确认。设置页增加记忆管理及基于任务和专注记录的建议。
+
+| 命令 | 实际结果 | 范围 |
+| --- | --- | --- |
+| `ruff check src tests` 和 `uv build --no-sources --offline` | 通过 | 服务端检查和打包 |
+| `python -m pytest -q --tb=short` 指定记忆、Agent、提案、清理及跨会话用例 | 21 通过，1 条依赖弃用预告，52.08 秒 | 真实数据库、HTTP、worker 和提案恢复时的版本复核 |
+| `pnpm build` | 通过 | Vue 类型检查与 Vite 构建 |
+| `pnpm exec playwright test` 指定 `memories.spec.ts` | 6 通过，58.1 秒 | 桌面、手机、平板各 2 项，手机附加 320px 宽度检查 |
+| 扩展回归与基线对照 | 扩展回归 101 通过、8 失败。原提交上复现相同 8 项失败 | 7 项规划输入固定日期超出有效范围，1 项本机连接失败返回超时而非不可达 |
+
+实现见 `server/src/itime/review/personalization.py`、`server/src/itime/review/memory_suggestions.py` 和 `web/src/components/MemorySettingsPanel.vue`。证据见 `server/tests/test_personalization.py`、`server/tests/test_ai_conversation_worker.py`、`web/e2e/memories.spec.ts` 及本机 `.tmp/mem-accept.log`、`.tmp/mem-e2e.log`。Windows 测试环境使用 Selector 事件循环，Playwright 服务启动等待上限延长到 180 秒。
+
+[记忆设计](../设计/iTime-复盘与记忆设计.md)及[计划](../计划/iTime-M6复盘与记忆实施计划.md)已同步。未执行正式模型质量评测、Android 实机测试和线上部署。
+
+## iTime 本机版 0.1.11-home
+
+- 2026-12-17 在 Windows、PostgreSQL 17、Chrome 和 Android 15 模拟器上验证。使用独立数据库和本机证书，未发布到公网。
+- Web 执行 `pnpm build` 成功。本机未配置模型，验证了规则识别的明确记忆指令、查询和基于真实数据库记录的习惯建议。自由问答、模型规划与复盘未启用。
+- Android 构建 `:app:assembleRelease` 成功，`:app:testDebugUnitTest` 通过 62 项。使用独立应用 ID `com.itime.app.home`，本机版安装包通过签名 v2、v3 校验和模拟器安装。
+- Chrome 创建示例账号，保存学习偏好与时间限制。模拟器使用相同账号通过 HTTPS 登录，查看记忆并保存学习节奏建议。Chrome 新会话查到了手机保存的内容。模拟器验证回收站、恢复和暂停，停止后重新启动服务，三条记录仍可读取。
+- 本机生成的说明书有 6 页和 8 张截图，已检查 PDF 分页和 360 像素宽度下的网页版。证据在本机 `.tmp/publish/`、`.tmp/apk-home.log` 和 `.tmp/apk-signed-build.log`。
+- 手机实体设备、无线网络隔离和 Windows 防火墙入站放行未实测。未发送真实邮件，未运行正式模型。原有两处文档合并冲突保留。
+
+## M6-AC：本机管理员创建入口
+
+- 日期：2026-12-18
+- 提交：原记录未提供 SHA。
+- 环境：Windows、Python 3.13、PostgreSQL 17。
+- 范围：本机管理员创建入口。
+
+实际完成：
+
+- 日期为本机当前日期，版本为工作区增量，环境为 Windows、本机 Python 3.13 和 PostgreSQL 17。
+- 新增 scripts/create_home_admin.py 与本机 output 目录中的创建管理员.cmd。双击后读取本机配置，交互输入未注册邮箱和隐藏密码，调用现有管理员创建服务，成功后打开一次性设置链接。
+- 执行 --check 验证真实数据库只读连接，执行回车取消与无效邮箱路径，均符合预期。Ruff 和 Python 语法检查通过。未实际创建管理员，未验证用户密码输入和创建成功后的浏览器跳转。
+
+验证命令与结果：
+
+| 核查项目 | 实际结果 | 范围 |
+| --- | --- | --- |
+| `--check`、取消输入、无效邮箱、Ruff 与语法检查 | 符合预期 | 本机管理员创建入口 |
+
+证据：
+
+- 依据：`scripts/create_home_admin.py`。
+- 未完成或限制：未实际创建管理员。原文未列出的命令及耗时未记录。
+
+## M6-AW：本机 AI 工作进程一键启停
+
+- 日期：2026-12-23
+- 提交：原记录未提供 SHA。
+- 环境：Windows、Python 3.13、PostgreSQL 17。
+- 范围：本机 AI 工作进程一键启停。
+
+实际完成：
+
+- 环境为 Windows、本机 Python 3.13 与 PostgreSQL 17，版本为工作区增量。启动程序同步启动 AI worker，停止服务时取消工作任务并关闭数据库连接，旧版服务自动重启升级。新增本机 output 目录的启动 AI worker.cmd，复用既有启动与停止文件。修正代理虚拟网卡被选作手机地址的问题，优先读取真实硬件网卡。实测一键启动、重复启动、停止再启动、worker 状态及真实局域网地址的 HTTPS 就绪接口均通过。语法和 Ruff 致命错误检查通过。未发送模型请求，用户的额度与模型配置未修改。
+
+验证命令与结果：
+
+| 核查项目 | 实际结果 | 范围 |
+| --- | --- | --- |
+| 重复启动、停止再启动、Worker 状态和局域网 HTTPS 就绪检查 | 通过 | 本机 AI 工作进程一键启停 |
+
+证据：
+
+- 依据：本机启动与停止记录见上文。
+- 未完成或限制：未发送模型请求。原文未列出的命令及耗时未记录。
+
+## M6-AQ：恢复本机后台 AI 额度管理入口
+
+- 日期：2026-12-23
+- 提交：原记录未提供 SHA。
+- 环境：本机 Web、Chrome 模拟接口、独立 PostgreSQL。
+- 范围：恢复本机后台 AI 额度管理入口。
+
+实际完成：
+
+- 恢复 /admin/quota 路由和管理菜单，补充草稿发布指引，更新 web/e2e/quota.spec.ts 的登录标签和菜单导航检查。本机 Web 已更新。
+- web 下 npm run build 通过。Chrome 在 1440 和 390 像素宽度使用模拟接口验证导航、刷新、保存和确认发布。独立 PostgreSQL 上 pytest tests/test_admin_quota_policy.py tests/test_admin_quota.py 共 7 项通过。
+- 未向实际用户发布额度，未调用真实模型，未执行完整端到端套件。
+
+验证命令与结果：
+
+| 核查项目 | 实际结果 | 范围 |
+| --- | --- | --- |
+| `npm run build`、Chrome 1440/390 像素、额度后端测试 | 构建通过，两个宽度验证，后端七项通过 | 恢复本机后台 AI 额度管理入口 |
+
+证据：
+
+- 依据：`web/e2e/quota.spec.ts`、`tests/test_admin_quota_policy.py`、`tests/test_admin_quota.py`。
+- 未完成或限制：未发布实际额度，未执行完整端到端套件。原文未列出的命令及耗时未记录。
+
+## M2-CR：课表截图按有效周次计算首次上课日期
+
+- 日期：2026-12-23
+- 提交：原记录未提供 SHA。
+- 环境：独立数据库、模拟模型、本机原批次。
+- 范围：课表截图按有效周次计算首次上课日期。
+
+实际完成：
+
+- 截图课程按学期、星期和明确周次生成日期，去除单双周列表重复表达的隔周间隔，预览回填首次日期。
+- 独立数据库中截图导入集成测试两项通过，模拟模型给出错误起始日和第六、八周，确认后仅在对应两个星期五排课。
+- 本机原批次重新校验并修复十四条未修改的无效候选，保留已确认和手动修订的课程。未调用真实模型。
+
+验证命令与结果：
+
+| 核查项目 | 实际结果 | 范围 |
+| --- | --- | --- |
+| 截图导入集成测试与原批次复核 | 两项测试通过，修复十四条候选 | 课表截图按有效周次计算首次上课日期 |
+
+证据：
+
+- 依据：首次日期与有效周次的验证记录见上文。
+- 未完成或限制：未调用真实模型。原文未列出的命令及耗时未记录。
+
+## M9-A：个性化学习推荐融合
+
+> 后续变更：外部学习路径属于本阶段环境。内置内核和 0062 迁移见 [M6-LJ](#m6-lj内置学习模块课表关联学习日志和项目规划)。
+
+- 日期：2026-12-23
+- 版本：本地工作区。仓库已有合并冲突，未提交或覆盖其他改动。
+- 环境：Windows、Python 3.13、隔离 PostgreSQL、Edge 三视口、受控模拟模型上游。
+- 范围：Web 导航、课程资料、原文推荐、计时、反馈及本机入口。
+
+实际完成：
+
+- 课程和资料按账号隔离，推荐保留来源，用户开始后使用 iTime 计时，反馈进入下一次推荐。
+- 处理模块从配置的 Pxplore 目录载入，不读取其全局数据库或密钥。
+- 修复 Windows 迁移及启动的事件循环兼容。本机 /api/ready 返回 ready，/learning 返回 200，AI worker 运行。
+
+验证命令与结果：
+
+| 命令 | 实际结果 | 范围 |
+| --- | --- | --- |
+| pytest tests/test_learning.py -q | 2 通过 | PostgreSQL/HTTP 账号隔离、重放、版本、上传、导出及引文检查 |
+| playwright test learning.spec.ts | 3 通过 | 桌面、手机宽度、平板，真实页面与 API/worker，模型为测试上游 |
+| pnpm build | 通过 | TypeScript 与 Vite |
+| alembic downgrade / upgrade | 通过 | 新迁移回退及再次升级 |
+| alembic check | 未通过 | 原有 agent、chat generation 和 calendar 索引漂移，未报告新学习表漂移 |
+
+证据：
+
+- 代码位于 server/src/itime/learning/ 和 web/src/pages/LearningPage.vue。
+- [服务测试](../../server/tests/test_learning.py)和[浏览器测试](../../web/e2e/learning.spec.ts)。
+- 本地截图及复测入口在 .tmp/learning-ui-results/ 和 .tmp/run_learning_checks.py，不提交。
+- [功能设计](../设计/iTime-个性化学习推荐.md)。
+- 限制：未评估真实模型的推荐质量，当前检索为关键词方式。原生 Android、DAG 修复和自动掌握度评估未接入。
+
+## M6-LJ：内置学习模块、课表关联、学习日志和项目规划
+
+- 日期：2026-12-27
+- 提交：原记录未提供 SHA。
+- 环境：本机、隔离测试数据库、桌面/手机/平板视口、模型测试响应。系统与浏览器版本未记录。
+- 范围：内置课程学习内核、项目规划数据校验、课表关联、学习日志、课程资料检索、对话队列与本机启动入口。
+
+实际完成：
+
+- 新增 0062_study 迁移，核实本机迁移版本、学习资源与 Worker 就绪。移除外部学习路径环境变量后验证 Web。
+
+验证结果（原记录未保留完整命令与耗时）：
+
+| 项目 | 结果 | 覆盖范围 |
+| --- | --- | --- |
+| `tests/test_learning.py` | 三项通过 | 隔离数据库 |
+| `learning.spec.ts` | 九次通过 | 桌面、手机、平板 |
+| Web 构建、Ruff、启动与停止 | 通过 | Ruff 限新增学习模块，启动与停止限本机 |
+
+证据：
+
+- 代码：`server/src/itime/learning/`、`server/src/itime/project_planner/`、`web/src/pages/LearningPage.vue`。
+- 测试：`server/tests/test_learning.py`、`web/e2e/learning.spec.ts`。
+- 设计/计划：[学习设计](../设计/iTime-个性化学习推荐.md)、[学习计划](../计划/iTime-learning实施计划.md)。
+- 未完成或限制：未调用真实付费模型，未改动原 Pxplore，未发布 GitHub。

@@ -1,0 +1,53 @@
+{
+  "browser": "159.0.4402.78",
+  "headless": true,
+  "rounds": [
+    {
+      "round": 1,
+      "pages": [
+        {
+          "file": "round-1-part-1.csv",
+          "suggested": "audit.csv",
+          "status": "共 1005 条，本文件 1000 条，剩余 5 条",
+          "nextVisible": true
+        },
+        {
+          "file": "round-1-part-2.csv",
+          "suggested": "audit-1001.csv",
+          "status": "共 1005 条，本文件 5 条，剩余 0 条",
+          "nextVisible": false
+        }
+      ]
+    },
+    {
+      "round": 2,
+      "pages": [
+        {
+          "file": "round-2-part-1.csv",
+          "suggested": "audit.csv",
+          "status": "共 1005 条，本文件 1000 条，剩余 5 条",
+          "nextVisible": true
+        },
+        {
+          "file": "round-2-part-2.csv",
+          "suggested": "audit-1001.csv",
+          "status": "共 1005 条，本文件 5 条，剩余 0 条",
+          "nextVisible": false
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "filter-reset-clears-progress",
+      "passed": true
+    },
+    {
+      "id": "failed-first-page-retry",
+      "failureStatus": "Failed to fetch",
+      "retryFilename": "audit.csv",
+      "status": "共 1005 条，本文件 1000 条，剩余 5 条"
+    }
+  ],
+  "errors": []
+}

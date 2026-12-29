@@ -592,7 +592,8 @@ onMounted(() => {
           <div>
             <h2 id="quota-policy-create-title">每日额度策略</h2>
             <p class="page-description">
-              发布后只影响首次创建的新活动日，既有活动日不会改写。
+              每日基础额度是每位用户每天可使用的金额，币种须与已发布的 AI 配置一致。
+              保存新版本后，请在下方「策略历史」中点击「发布」并确认。已创建的活动日额度保持不变。
             </p>
           </div>
           <button

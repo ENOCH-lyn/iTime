@@ -37,9 +37,12 @@ from itime.data_export.router import router as data_export_router
 from itime.database import Database
 from itime.errors import AppError, install_handlers
 from itime.execution.router import router as execution_router
+from itime.learning.journal import router as journal_router
+from itime.learning.router import router as learning_router
 from itime.middleware import RequestEnvelope
 from itime.observability import configure_logging
 from itime.planning.router import router as planning_router
+from itime.project_planner.router import router as study_project_router
 from itime.public_links.router import router as public_links_router
 from itime.quota.admin_router import router as admin_quota_router
 from itime.quota.router import router as quota_router
@@ -93,6 +96,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(privacy_settings_router)
     app.include_router(quota_router)
     app.include_router(tasks_router)
+    app.include_router(learning_router)
+    app.include_router(journal_router)
+    app.include_router(study_project_router)
     app.include_router(public_links_router)
     app.include_router(task_schedule_router)
     app.include_router(calendar_router)

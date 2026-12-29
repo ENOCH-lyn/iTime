@@ -1,0 +1,30 @@
+{
+  "review_date": "2026-12-16",
+  "baseline": "19e04d350f132cad3b14e4a82fca03fff1400c43",
+  "tree": "c8aa61761681a7a71ca577ace929377fda150d1b",
+  "opponent_tracked_clean_after_run": true,
+  "opponent_original_report_sha256": "1472d41111de088fdd13ad45144ca4e753a87a9843e641500581ff2abfb2a9f1",
+  "old_session_behavior": [
+    {
+      "test": "test_app.SessionCleanupTests.test_startup_and_login_remove_only_expired_rows",
+      "status": "PASS",
+      "level": "OBSERVED"
+    }
+  ],
+  "current_session_tests": [
+    {
+      "test": "test_session_cleanup.SessionCleanupTests.test_startup_and_login_remove_only_expired_rows",
+      "status": "PASS"
+    }
+  ],
+  "source_sha256": {
+    "app/main.py": "55c9cc2140676e49b866add4c9bb75b9040943a462392c10836674fcacf3103b",
+    "app/service.py": "ce80a02b0689079bb276d95dd27afda8d45e4cc0859d5d93b1c529b3b5fd2ba9",
+    "app/store.py": "b1e04524c7288636810e73b3945596ea87a9cf3604a50e4dffbb3f851c95364c",
+    "app/static/app.js": "55d97a22168e7dd8cbbe23ebc590174d5f33be43f1cebf4167062ef770fa7db6",
+    "tests/test_audit_export.py": "8b9ead46ce3b4e4da0f84a5bd03f7dd88de73ae2e71f32252ee3bfe7887ff030",
+    "tests/test_session_cleanup.py": "07ab91163df72added105988bd130c064295ad69cf3590fbed7b27abab748d28",
+    "requirements-app.lock": "23d731321947b8f665ea5fbf3c3cf4021ac188dc03e19a19e8cec927d31c6313"
+  },
+  "source_archive_manifest": "../../对方版本/V001-source-manifest.json"
+}

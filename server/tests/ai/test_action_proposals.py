@@ -1,3 +1,4 @@
+import asyncio
 from datetime import UTC, datetime, timedelta
 from uuid import UUID, uuid4
 
@@ -17,6 +18,16 @@ from tests.conftest import psycopg_url
 from tests.test_tasks import create_account, create_task
 
 pytestmark = pytest.mark.integration
+
+
+def _run_and_close(database, coroutine):
+    async def run():
+        try:
+            return await coroutine
+        finally:
+            await database.close()
+
+    return asyncio.run(run())
 
 
 def _seed_conversation(database_url: str, owner_id: UUID) -> UUID:
@@ -98,9 +109,7 @@ def test_create_proposal_is_idempotent_and_can_expire(client, database_url):
                 still_pending += 1
             return first, second, expired, still_pending
 
-    import asyncio
-
-    first, second, expired, still_pending = asyncio.run(run())
+    first, second, expired, still_pending = _run_and_close(database, run())
     assert first.id == second.id
     assert first.preview == {"summary": "创建任务 A"}
     # op-2 预设于 8 天前已到期，op-1 和 op-3 仍为 pending。
@@ -119,9 +128,7 @@ def test_get_proposal_raises_app_error_when_missing(client, database_url):
                 await get_proposal(session, owner_id, uuid4())
             assert excinfo.value.code == "ai_action_proposal_not_found"
 
-    import asyncio
-
-    asyncio.run(run())
+    _run_and_close(database, run())
 
 
 def test_apply_updates_task_completes_and_reject_blocks(client, database_url):
@@ -228,9 +235,7 @@ def test_apply_updates_task_completes_and_reject_blocks(client, database_url):
             assert deleted["task"]["lifecycle"] == "trashed"
             assert deleted["task"]["deleted_at"] is not None
 
-    import asyncio
-
-    asyncio.run(run())
+    _run_and_close(database, run())
 
 
 def test_invalid_tool_name_is_rejected(client, database_url):
@@ -257,6 +262,4 @@ def test_invalid_tool_name_is_rejected(client, database_url):
                 )
             assert excinfo.value.code == "ai_tool_name_invalid"
 
-    import asyncio
-
-    asyncio.run(run())
+    _run_and_close(database, run())

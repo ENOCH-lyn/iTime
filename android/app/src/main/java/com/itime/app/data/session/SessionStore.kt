@@ -13,7 +13,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 
-const val DEFAULT_BASE_URL = "https://itime.kipfel.top/"
+val DEFAULT_BASE_URL = com.itime.app.BuildConfig.DEFAULT_SERVER
 
 data class Session(
     val token: String,

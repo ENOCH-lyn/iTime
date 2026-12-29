@@ -424,7 +424,8 @@ function onKeydown(event: KeyboardEvent) {
 }
 
 function onCalendarCommand(command: string | number | object) {
-  if (command === 'import') void openImport()
+  if (command === 'learning') void router.push('/learning/home?pick=1')
+  else if (command === 'import') void openImport()
   else if (command === 'trash') void openTrash()
   else if (command === 'settings') settingsOpen.value = true
   else if (command === 'refresh') void loadOccurrences()
@@ -889,6 +890,7 @@ watch(pageError, value => {
               <Upload :size="18" aria-hidden="true" />
               <span>导入课表</span>
             </ElDropdownItem>
+            <ElDropdownItem command="learning"><span class="material-symbols-rounded" aria-hidden="true">school</span>加入个性化学习</ElDropdownItem>
             <ElDropdownItem command="trash">
               <Trash2 :size="18" aria-hidden="true" />
               <span>日历回收站</span>

@@ -36,7 +36,7 @@ from itime.ai.job_service import (
     finish_running_attempt,
     job_result,
 )
-from itime.ai.models import AIConfigVersion, AIJob, TemporaryMedia
+from itime.ai.models import AIConfigCapability, AIConfigVersion, AIJob, TemporaryMedia
 from itime.ai.provider import ProviderConfig
 from itime.ai.relevance import relevance_score
 from itime.ai.routing_service import (
@@ -81,9 +81,18 @@ from itime.quota.service import (
 from itime.review.memory_service import (
     memory_context,
     memory_references,
+    memory_settings,
     memory_system_message,
+    save_ai_tool_memory,
 )
-from itime.review.models import Memory, MemorySettings
+from itime.review.models import Memory
+from itime.review.personalization import (
+    EXPLICIT,
+    OPT_OUT,
+    PRIVATE,
+    explicit_memories,
+    planning_query,
+)
 from itime.tasks.models import Task
 from itime.tasks.service import emit_change, save_operation
 
@@ -184,6 +193,8 @@ async def select_relevant_context(
     conversation_id: UUID,
     content: str,
 ) -> list[str]:
+    if not (await memory_settings(session, owner_id)).enabled:
+        return []
     if relevance_score(content, content) == 0:
         return []
     candidates = list(
@@ -192,6 +203,11 @@ async def select_relevant_context(
             .where(
                 ConversationMessage.owner_id == owner_id,
                 ConversationMessage.conversation_id != conversation_id,
+                ConversationMessage.conversation_id.not_in(
+                    select(Memory.source_conversation_id).where(
+                        Memory.owner_id == owner_id, Memory.source_conversation_id.is_not(None)
+                    )
+                ),
                 ConversationMessage.role == "user",
                 ConversationMessage.status == "complete",
             )
@@ -205,7 +221,10 @@ async def select_relevant_context(
     scored = [
         (score, message)
         for message in candidates
-        if (score := relevance_score(content, message.content)) > 0
+        if not EXPLICIT.match(message.content.strip())
+        and not OPT_OUT.search(message.content)
+        and not PRIVATE.search(message.content)
+        and (score := relevance_score(content, message.content)) > 0
     ]
     selected = [
         message
@@ -345,6 +364,73 @@ def _automatic_title(content: str) -> str:
     return compact[:48]
 
 
+async def _local_memory_exchange(
+    session: AsyncSession,
+    conversation: Conversation,
+    content: str,
+    operation_id: UUID,
+    operation_data,
+) -> dict:
+    """Handle text commands locally on installations without a model route."""
+    owner_id = conversation.owner_id
+    current = now()
+    settings = await memory_settings(session, owner_id, lock=True)
+    entries = explicit_memories(content)
+    if not settings.enabled:
+        reply = "长期记忆已暂停。你可以在设置中重新开启。"
+    elif entries:
+        await capture_explicit_memory(session, owner_id, conversation.id, content, current)
+        reply = f"已记住 {len(entries)} 条内容。重复的内容只保留一份，可在设置的长期记忆中修改。"
+    elif EXPLICIT.match(content):
+        reply = "这条消息没有存入长期记忆。请用简短的陈述句描述习惯，避免填写密码等敏感信息。"
+    elif re.search(r"记得|记了|习惯|偏好|记忆|安排|规划|计划|复习|了解我", content):
+        show_all = re.search(r"记得我|我的记忆|我的偏好|我的习惯|了解我|记了什么", content)
+        items = await memory_context(session, owner_id, query=None if show_all else content)
+        items = await memory_context(session, owner_id, references=memory_references(items[:6]))
+        if items:
+            # Keep user-entered Markdown, links and image syntax inert in the reply.
+            facts = ["    " + line for item in items for line in item["content"].splitlines()]
+            reply = "本机查到的相关记忆\n\n" + "\n".join(facts)
+        else:
+            reply = "还没有找到相关记忆。试试发送“记住，我习惯早上背单词”。"
+    else:
+        reply = (
+            "本机尚未接入大模型。可以发送“记住，我习惯早上背单词”，"
+            "或问“你记得我的哪些习惯？”。"
+        )
+    sequence = await session.scalar(
+        select(func.max(ConversationMessage.sequence)).where(
+            ConversationMessage.conversation_id == conversation.id
+        )
+    ) or 0
+    messages = [
+        ConversationMessage(
+            id=uuid4(), owner_id=owner_id, conversation_id=conversation.id,
+            sequence=sequence + offset, role=role, status="complete", content=text,
+            created_at=current, updated_at=current, completed_at=current,
+        )
+        for offset, (role, text) in enumerate((("user", content), ("assistant", reply)), 1)
+    ]
+    session.add_all(messages)
+    if sequence == 0 and conversation.title_source == "auto":
+        conversation.title = _automatic_title(content)
+    conversation.version += 1
+    conversation.updated_at = current
+    emit_change(session, owner_id, "conversation", conversation.id, "updated", conversation.version)
+    await session.flush()
+    result = {
+        "operation_id": operation_id,
+        "conversation": conversation_result(conversation),
+        "messages": [message_result(m) for m in messages],
+        "job": None,
+    }
+    save_operation(
+        session, owner_id, operation_id, f"ai_message.create:{conversation.id}",
+        operation_data, result,
+    )
+    return result
+
+
 async def enqueue_message(
     session: AsyncSession,
     owner_id: UUID,
@@ -359,6 +445,8 @@ async def enqueue_message(
     planning: PlanningRequestFields | None = None,
     import_batch_id: UUID | None = None,
     image_media_id: UUID | None = None,
+    local_memory_chat: bool = False,
+    capture_memory: bool = True,
 ) -> dict:
     conversation = await locked_conversation(session, owner_id, conversation_id)
     if conversation.version != expected_version:
@@ -412,6 +500,14 @@ async def enqueue_message(
         waiting_run.pending_proposal_id = None
         waiting_run.updated_at = current_wait
         waiting_run.version += 1
+    if local_memory_chat and response_mode in {"text", "auto"} and not (
+        image_media_id or import_batch_id
+    ):
+        route_state = await session.get(AIConfigCapability, "conversation")
+        if route_state and route_state.current_version_id is None:
+            return await _local_memory_exchange(
+                session, conversation, content, operation_id, operation_data
+            )
     await lock_owner_ai_job_capacity(session, owner_id)
     current = now()
     daily = await get_or_create_daily_allowance(
@@ -503,14 +599,19 @@ async def enqueue_message(
         )
         or 0
     )
-    await capture_explicit_memory(
-        session,
-        owner_id,
-        conversation.id,
-        content,
-        current,
+    if capture_memory:
+        await capture_explicit_memory(
+            session,
+            owner_id,
+            conversation.id,
+            content,
+            current,
+        )
+    memory_query = (
+        planning_query(content, planning_snapshot.task_candidates)
+        if planning_snapshot is not None else content
     )
-    memory_items = await memory_context(session, owner_id)
+    memory_items = await memory_context(session, owner_id, query=memory_query)
     messages = await conversation_provider_messages(
         session,
         owner_id=owner_id,
@@ -1164,6 +1265,7 @@ class ConversationWork:
     request_body: dict
     generation: int
     agent_context: dict | None
+    agent_memories: list[dict] | None = None
     agent_run_id: UUID | None = None
     agent_resume: dict | None = None
     image_media_id: UUID | None = None
@@ -1181,15 +1283,10 @@ def _supports_vision(model: str) -> bool:
     return bool(VISION_MODEL.search(model))
 
 
-MEMORY_CUE = re.compile(r"(记一下|记住|帮我记|记下|记录一下)")
 LEGACY_TASK_PLAN = re.compile(
     r"(新建|创建|添加|加|安排|规划|计划).{0,16}(任务|待办|作业|学习|复习)"
     r"|(希望|想|要).{0,12}(学习|复习|写|做|读)"
     r"|(今天|明天|后天|本周|下周|周末).{0,16}(学习|复习|写作业|做作业|读书)"
-)
-MEMORY_CONSTRAINT = re.compile(
-    r"(不能占用|不要安排|别安排|固定.*(?:洗澡|吃饭|睡觉|运动)|"
-    r"每天.*(?:洗澡|吃饭|睡觉|运动)|一般.*点.*(?:睡|起))",
 )
 
 
@@ -1200,110 +1297,14 @@ async def capture_explicit_memory(
     content: str,
     current_time: datetime,
 ) -> None:
-    """Persist explicit memory or a clear lifestyle constraint before the model runs."""
-    cue = MEMORY_CUE.search(content)
-    constraint = MEMORY_CONSTRAINT.search(content)
-    if cue is None and constraint is None:
+    entries = explicit_memories(content)
+    if not entries or not (await memory_settings(session, owner_id, lock=True)).enabled:
         return
-    settings = await session.scalar(
-        select(MemorySettings).where(MemorySettings.owner_id == owner_id)
-    )
-    if settings is not None and not settings.enabled:
-        return
-    text = MEMORY_CUE.sub("", content, count=1) if cue else content
-    text = re.sub(r"^[，,：:\s]+", "", text).strip()
-    if len(text) < 4:
-        return
-    text = text[:2000]
-    existing = await session.scalar(
-        select(Memory.id).where(
-            Memory.owner_id == owner_id,
-            Memory.source_conversation_id == conversation_id,
-            Memory.content == text,
-            Memory.deleted_at.is_(None),
-            Memory.purged_at.is_(None),
+    for entry in entries:
+        await save_ai_tool_memory(
+            session, owner_id, conversation_id=conversation_id, current_time=current_time,
+            **entry.model_dump(),
         )
-    )
-    if existing is not None:
-        return
-    memory = Memory(
-        owner_id=owner_id,
-        kind="constraint" if constraint is not None else "context",
-        title=text[:120],
-        content=text,
-        source_type="ai_tool",
-        source_proposal_id=None,
-        source_conversation_id=conversation_id,
-        tags=[],
-        deleted_at=None,
-        purge_after=None,
-        purged_at=None,
-        version=1,
-        created_at=current_time,
-        updated_at=current_time,
-    )
-    session.add(memory)
-    await session.flush()
-    emit_change(session, owner_id, "memory", memory.id, "created", memory.version)
-
-
-async def persist_agent_memories(
-    database: Database,
-    claim: ClaimedJob,
-    writes: list[dict],
-) -> None:
-    if not writes:
-        return
-    current = now()
-    async with database.transaction() as session:
-        settings = await session.scalar(
-            select(MemorySettings).where(MemorySettings.owner_id == claim.owner_id)
-        )
-        if settings is not None and not settings.enabled:
-            return
-        for write in writes[:5]:
-            content = str(write.get("content") or "").strip()[:2000]
-            kind = write.get("kind")
-            if len(content) < 4 or kind not in {"context", "constraint"}:
-                continue
-            title = str(write.get("title") or "").strip()[:120] or content[:120]
-            existing = await session.scalar(
-                select(Memory.id).where(
-                    Memory.owner_id == claim.owner_id,
-                    Memory.source_conversation_id == claim.conversation_id,
-                    Memory.content == content,
-                    Memory.deleted_at.is_(None),
-                    Memory.purged_at.is_(None),
-                )
-            )
-            if existing is not None:
-                continue
-            memory = Memory(
-                owner_id=claim.owner_id,
-                kind=kind,
-                title=title,
-                content=content,
-                source_type="ai_tool",
-                source_proposal_id=None,
-                source_conversation_id=claim.conversation_id,
-                tags=[],
-                deleted_at=None,
-                purge_after=None,
-                purged_at=None,
-                version=1,
-                created_at=current,
-                updated_at=current,
-            )
-            session.add(memory)
-            await session.flush()
-            emit_change(
-                session,
-                claim.owner_id,
-                "memory",
-                memory.id,
-                "created",
-                memory.version,
-            )
 
 
 async def _agent_context(
@@ -1485,6 +1486,8 @@ async def conversation_provider_messages(
     )
     current_messages = _bounded_current_messages(current_messages)
     context_ids = [UUID(value) for value in context_message_ids]
+    if context_ids and not (await memory_settings(session, owner_id)).enabled:
+        context_ids = []
     related_by_id = (
         {
             message.id: message
@@ -1794,6 +1797,7 @@ async def load_conversation_work(
             ),
             generation=generation.stream_generation,
             agent_context=agent_context,
+            agent_memories=memory_items,
             image_media_id=image_media_id,
             response_message_id=response_message.id,
         )

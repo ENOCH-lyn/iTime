@@ -4,6 +4,7 @@ import argparse
 import asyncio
 import hashlib
 import logging
+import sys
 from collections.abc import Awaitable
 from uuid import UUID
 
@@ -30,7 +31,6 @@ from itime.ai.conversation_service import (
     complete_agent_job,
     complete_conversation_job,
     load_conversation_work,
-    persist_agent_memories,
     reject_or_retry_conversation_job,
 )
 from itime.ai.cost_service import mark_provider_request_started
@@ -94,6 +94,7 @@ from itime.review.job_service import (
     load_review_work,
     reject_or_retry_review_job,
 )
+from itime.review.memory_service import memory_references
 from itime.review.provider import (
     ReviewGenerationSuperseded,
     ReviewProviderError,
@@ -397,7 +398,8 @@ async def _process_conversation(
                 cipher,
                 claim=claim,
                 config=work.config,
-                messages=work.messages,
+                messages=work.messages[1:] if work.agent_memories else work.messages,
+                memory_references=memory_references(work.agent_memories or []),
                 context=work.agent_context,
                 image_media_id=work.image_media_id,
                 response_message_id=work.response_message_id,
@@ -483,11 +485,6 @@ async def _process_conversation(
             cipher=cipher,
             quality_sample_retention_days=settings.ai_quality_sample_retention_days,
         )
-        await persist_agent_memories(
-            database,
-            claim,
-            provider_result.memory_writes,
-        )
         return
     await complete_conversation_job(
         database,
@@ -497,11 +494,6 @@ async def _process_conversation(
         settings=settings,
         cipher=cipher,
         quality_sample_retention_days=settings.ai_quality_sample_retention_days,
-    )
-    await persist_agent_memories(
-        database,
-        claim,
-        provider_result.memory_writes or [],
     )
 
 
@@ -875,6 +867,8 @@ async def run(*, once: bool = False) -> None:
 
 
 def main() -> None:
+    if sys.platform == "win32":
+        asyncio.set_event_loop_policy(asyncio.WindowsSelectorEventLoopPolicy())
     parser = argparse.ArgumentParser(description="运行 iTime AI 工作进程")
     parser.add_argument("--once", action="store_true", help="处理最多一条后退出")
     args = parser.parse_args()

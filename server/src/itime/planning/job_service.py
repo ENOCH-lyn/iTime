@@ -63,6 +63,7 @@ from itime.review.memory_service import (
     memory_references,
     memory_system_message,
 )
+from itime.review.personalization import planning_query
 from itime.tasks.service import emit_change, replay_operation, save_operation
 
 ACTIVE_JOB_STATES = ("queued", "running")
@@ -128,7 +129,10 @@ async def enqueue_planning_generation(
 
     provider = planning_provider_config(config)
     snapshot_payload = planning_snapshot_payload(snapshot)
-    memory_items = await memory_context(session, owner_id)
+    memory_items = await memory_context(
+        session, owner_id,
+        query=planning_query(snapshot.user_instructions, snapshot.task_candidates)
+    )
     messages = planning_provider_messages(
         snapshot_payload,
         memory_items=memory_items,
